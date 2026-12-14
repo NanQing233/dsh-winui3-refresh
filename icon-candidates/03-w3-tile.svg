@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="W3 Fluent tile">
+  <title>W3 Fluent tile</title>
+  <defs>
+    <linearGradient id="blue03" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4CC2FF"/>
+      <stop offset=".5" stop-color="#0078D4"/>
+      <stop offset="1" stop-color="#004E8C"/>
+    </linearGradient>
+    <linearGradient id="sheen03" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".28"/>
+      <stop offset=".45" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="24" y="24" width="208" height="208" rx="20" fill="url(#blue03)"/>
+  <rect x="24" y="24" width="208" height="208" rx="20" fill="url(#sheen03)"/>
+  <!-- window frame -->
+  <rect x="52" y="52" width="152" height="124" rx="12" fill="none" stroke="#FFFFFF" stroke-opacity=".92" stroke-width="10"/>
+  <path d="M52 92h152" stroke="#FFFFFF" stroke-opacity=".92" stroke-width="10"/>
+  <!-- W standing alone inside the window -->
+  <path d="M64 108 L94 176 L128 118 L162 176 L192 108" fill="none" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- selection bar under the window -->
+  <rect x="76" y="198" width="104" height="14" rx="7" fill="#FFFFFF"/>
+  <rect x="76" y="198" width="34" height="14" rx="7" fill="#0F1115" opacity=".28"/>
+</svg>

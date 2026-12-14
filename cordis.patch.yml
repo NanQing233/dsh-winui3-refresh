@@ -1,0 +1,9 @@
+# dsh-winui3-refresh bundle patch
+#
+# One row: the Host half reads the Windows accent palette and serves it to the
+# Client half, which owns every visual change. `config` carries only the
+# override knobs; the defaults are the shipped WinUI 3 look.
+- insert:
+    - id: winui3
+      name: 'dsh-winui3-refresh'
+      config: {}

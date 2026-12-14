@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Window outline with panes">
+  <title>Window outline with panes</title>
+  <defs>
+    <linearGradient id="accent09" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4CC2FF"/>
+      <stop offset="1" stop-color="#0078D4"/>
+    </linearGradient>
+  </defs>
+  <rect x="40" y="40" width="176" height="176" rx="18" fill="#FBFBFC" stroke="#0F1115" stroke-opacity=".55" stroke-width="9"/>
+  <path d="M40 96h176" stroke="#0F1115" stroke-opacity=".35" stroke-width="7"/>
+  <path d="M112 96v120" stroke="#0F1115" stroke-opacity=".25" stroke-width="7"/>
+  <rect x="68" y="124" width="15" height="64" rx="7.5" fill="url(#accent09)"/>
+  <rect x="132" y="116" width="60" height="64" rx="10" fill="#0078D4" opacity=".16"/>
+</svg>

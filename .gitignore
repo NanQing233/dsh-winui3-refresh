@@ -1,0 +1,9 @@
+# Tool caches and test scratch, never part of the plugin.
+.graphflow/
+optional/_installer-tests/
+optional/_mica-repair/
+optional/debug.log
+*.bak
+*.bak-*
+.DS_Store
+Thumbs.db

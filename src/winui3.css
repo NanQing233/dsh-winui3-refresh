@@ -1,0 +1,1914 @@
+/* ============================================================================
+ * dsh-winui3 — Windows 11 / WinUI 3 / Fluent 2 skin
+ *
+ * Two rules govern every rule below:
+ *
+ * 1. Only re-map the tokens the UI actually consumes (the `--dsw-alias-*`
+ *    layer and the few `--dsw-specific-*` surfaces), never the derived
+ *    `--dsw-font-*` ramp — design-platform.css resolves those with `var()`
+ *    at the `body` that declares them, so overwriting a derived token changes
+ *    nothing downstream.
+ * 2. Match on stable anchors only: `[data-slot=…]` wrappers, `aria-current`,
+ *    `aria-selected`, `data-shortcut-modal`, and `[class*=…]` class-name
+ *    *substrings*. CSS Modules hashes (`GZLnfW_sessionRow`) change per build;
+ *    the substring `_sessionRow` does not.
+ *
+ * Shipped Fluent values are taken from
+ * Common_themeresources_any.xaml (the `Default` dictionary is dark; `Light`
+ * is the second table) and AcrylicBrush_themeresources.xaml. Accent rungs come
+ * from HKCU\…\Explorer\Accent\AccentPalette at runtime — see client.mjs.
+ * ========================================================================= */
+
+/* ---------------------------------------------------------------------------
+ * 1. Tokens — light palette (the base `body` block)
+ * ------------------------------------------------------------------------ */
+body {
+  /* Surfaces ------------------------------------------------------------- */
+  /* Mica base. The window itself stays opaque (the desktop shell re-asserts
+     an opaque background), so this is a faithful *approximation*: the same
+     neutral Microsoft falls back to when Mica is unavailable. */
+  --dsw-alias-bg-base: #f3f3f3;
+  --dsw-alias-bg-layer-1: #ffffff;      /* CardBackgroundFillColorDefault    */
+  --dsw-alias-bg-layer-2: #ffffff;
+  --dsw-alias-bg-layer-3: #f9f9f9;      /* SolidBackgroundFillColorTertiary  */
+  --dsw-alias-bg-overlay: #ffffff;
+  --dsw-alias-bg-module-platform: #f9f9f9;
+  --dsw-alias-bg-multi-select: #f9f9f9;
+  --dsw-alias-bg-skeleton: rgba(0, 0, 0, 0.04);
+  --dsw-alias-bg-mask-1: rgba(0, 0, 0, 0.30);
+  --dsw-alias-bg-mask-2: rgba(0, 0, 0, 0.12);
+  --dsw-alias-bg-mask-3: rgba(0, 0, 0, 0.48);
+
+  /* Strokes -------------------------------------------------------------- */
+  --dsw-alias-border-l1: rgba(0, 0, 0, 0.0578);   /* DividerStrokeColorDefault */
+  --dsw-alias-border-l2: rgba(0, 0, 0, 0.0578);
+  --dsw-alias-border-l2-darkmode-thin: rgba(0, 0, 0, 0.0578);
+  --dsw-alias-border-l3: rgba(0, 0, 0, 0.0930);   /* ControlStrokeColorDefault */
+  --dsw-alias-border-l4: rgba(0, 0, 0, 0.1614);   /* ControlStrongStrokeColor  */
+  --dsw-alias-border-inverted: rgba(0, 0, 0, 0);
+  --dsw-alias-border-inverted2: rgba(0, 0, 0, 0);
+  --dsw-alias-border-selected: #005fb8;
+
+  /* Text ----------------------------------------------------------------- */
+  --dsw-alias-label-primary: rgba(0, 0, 0, 0.8956);      /* TextFillColorPrimary   */
+  --dsw-alias-label-secondary: rgba(0, 0, 0, 0.6063);    /* TextFillColorSecondary */
+  --dsw-alias-label-tertiary: rgba(0, 0, 0, 0.4458);     /* TextFillColorTertiary  */
+  --dsw-alias-label-caption: rgba(0, 0, 0, 0.3614);
+  --dsw-alias-label-dimmed: rgba(0, 0, 0, 0.3614);
+  --dsw-alias-label-on-color: #ffffff;
+  --dsw-alias-label-primary-foreground: #ffffff;         /* TextOnAccentFillColorPrimary */
+  --dsw-alias-label-primary-inverted: #ffffff;
+  --dsw-alias-label-primary-dimmed: rgba(0, 0, 0, 0.8956);
+  --dsw-alias-label-primary-bluish: #003a6b;
+  --dsw-alias-label-shimmer: rgba(0, 0, 0, 0.30);
+
+  /* Interactive (SubtleFill ladder) -------------------------------------- */
+  --dsw-alias-interactive-bg-hover: rgba(0, 0, 0, 0.0373);      /* Secondary */
+  --dsw-alias-interactive-bg-active: rgba(0, 0, 0, 0.0241);     /* Tertiary  */
+  /* WinUI NavigationViewItemBackgroundSelected is SubtleFillColorSecondary —
+     the same subtle fill as hover; the selection indicator (not a stronger
+     fill) is what marks the selected item. Declared explicitly so the selected
+     rules do not rely on a fallback. */
+  --dsw-alias-interactive-bg-selected: rgba(0, 0, 0, 0.0373);
+  --dsw-alias-interactive-bg-hover-solid: #f0f0f0;
+  --dsw-alias-interactive-bg-hover-accent: rgba(0, 95, 184, 0.10);
+  --dsw-alias-interactive-bg-hover-danger: rgba(196, 43, 28, 0.08);
+
+  /* Controls ------------------------------------------------------------- */
+  --dsw-alias-button-elevated-fill: rgba(255, 255, 255, 0.70);  /* ControlFillColorDefault */
+  /* Host primary controls (e.g. the account "充值" linkButton + primary) read
+     these tokens, not the skin's `_buttonPrimary` selector. Map them to the
+     WinUI accent so they do not fall back to the host's white primary fill. */
+  --dsw-alias-button-primary-fill: var(--winui-accent-fill);
+  --dsw-alias-button-primary-hover: var(--winui-accent-hover);
+  --dsw-alias-button-primary-dimmed: color-mix(in srgb, var(--winui-accent-fill) 40%, transparent);
+  --dsw-alias-button-floating-fill: #ffffff;
+  --dsw-alias-button-floating-hover: #f9f9f9;
+  --dsw-alias-button-ghost-active-fill: rgba(0, 0, 0, 0.0373);
+  --dsw-alias-button-ghost-active-hover: rgba(0, 0, 0, 0.0241);
+  --dsw-alias-button-ghost-active-border: rgba(0, 0, 0, 0.0930);
+  --dsw-alias-button-tool-bar-fill: rgba(255, 255, 255, 0.70);
+  --dsw-alias-button-tool-bar-fill-invisible: rgba(255, 255, 255, 0.50);
+  --dsw-alias-button-tool-bar-hover: rgba(249, 249, 249, 0.90);
+  --dsw-alias-card-fill: #ffffff;
+  --dsw-alias-card-fill-hover: #f9f9f9;
+  --dsw-alias-card-tile-fill: rgba(255, 255, 255, 0.50);
+
+  /* Sidebar / menus / composer ------------------------------------------ */
+  --dsw-specific-sidebar-fill: #f3f3f3;
+  --dsw-specific-sidebar-nav-item-active: rgba(0, 0, 0, 0.0373);
+  --dsw-specific-sidebar-nav-item-active-accent: rgba(0, 95, 184, 0.10);
+  --dsw-specific-input-major: rgba(255, 255, 255, 0.70);
+  --dsw-specific-menu: rgba(249, 249, 249, 0.85);
+  --dsw-alias-menu-group-header-fill: rgba(249, 249, 249, 0.94);
+  --dsw-specific-selector: #f9f9f9;
+  --dsw-specific-tip: #f9f9f9;
+  --dsw-specific-bubble: #f0f4f9;
+  --dsw-specific-bubble-highlight: #dce9f7;
+  --dsw-specific-login-input: #f9f9f9;
+
+  /* Status --------------------------------------------------------------- */
+  --dsw-alias-state-error-primary: #c42b1c;      /* SystemFillColorCritical */
+  --dsw-alias-state-error-secondary: #c42b1c;
+  --dsw-alias-state-success-primary: #0f7b0f;    /* SystemFillColorSuccess  */
+  --dsw-alias-state-success-secondary: #0f7b0f;
+  --dsw-alias-state-success-tertiary: #dff6dd;
+  --dsw-alias-state-warn-primary: #9d5d00;       /* SystemFillColorCaution  */
+  --dsw-alias-state-warn-secondary: #9d5d00;
+  --dsw-alias-state-warn-label: #9d5d00;
+  --dsw-alias-state-warn-tertiary: #fff4ce;
+  --dsw-alias-state-idle-primary: rgba(0, 0, 0, 0.4458);
+  --dsw-alias-state-done-primary: #6b21a8;
+
+  /* Markdown ------------------------------------------------------------- */
+  --dsw-alias-markdown-code-block: #f9f9f9;
+  --dsw-alias-markdown-code-block-banner: #f3f3f3;
+  --dsw-alias-markdown-inline-code: #f0f0f0;
+  --dsw-alias-markdown-citation: #f3f3f3;
+  --dsw-alias-markdown-code-segment-selected: #ffffff;
+  --dsw-alias-markdown-code-segment-unselected: #f9f9f9;
+  --dsw-alias-markdown-placeholder: #f9f9f9;
+  --dsw-alias-markdown-tag: #f9f9f9;
+
+  /* Popover search field: the values are painted onto the element inline by
+     src/popover-search.js (inline `!important` outranks every sheet rule); the
+     tokens live here so both palettes stay in step. The fill is deliberately
+     DARKER than the near-white menu surface — a white fill with a 9%-black
+     hairline reads as nothing at all, which is why the field looked missing. */
+
+  /* Scrollbars: WinUI's 4px pill inside a 10px track. Elevated surfaces
+     (ModelSelect, Menu, InputBar) rebind --dsh-scrollbar-thumb to the
+     --dsw-alias-scrollbar-*-l2 tokens, so map ALL FOUR alias tokens too —
+     otherwise light-mode popovers fall back to the host's #e5e7eb neutral-200
+     which disappears over #fcfcfc Acrylic. */
+  --dsw-alias-scrollbar-bg-l1: rgba(0, 0, 0, 0.38);
+  --dsw-alias-scrollbar-bg-l2: rgba(0, 0, 0, 0.38);
+  --dsw-alias-scrollbar-hover-l1: rgba(0, 0, 0, 0.56);
+  --dsw-alias-scrollbar-hover-l2: rgba(0, 0, 0, 0.56);
+  --dsh-scrollbar-width: 10px;
+  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l1);
+  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l1);
+  --dsh-scrollbar-thumb-border: 3px;
+
+  /* Tooltip / toast / hovercard: Fluent's transient surfaces are dark in both
+     palettes (SmokeFill has one value for light and dark). */
+  --dsw-alias-tooltip-bg: #1f1f1f;
+  --dsw-alias-tooltip-label: #ffffff;
+  --dsw-alias-toast-bg: #1f1f1f;
+  --dsw-alias-toast-label: #ffffff;
+  --dsw-alias-hovercard-bg: #1f1f1f;
+  --dsw-alias-hovercard-label-primary: #ffffff;
+  --dsw-alias-hovercard-label-secondary: rgba(255, 255, 255, 0.786);
+  --dsw-alias-hovercard-label-tertiary: rgba(255, 255, 255, 0.5442);
+  /* The COMPACT hovercard keeps the host's "dark surface in both themes"
+     contract (Rows.module.css: its label tokens above are white in BOTH
+     palettes). Its frost must therefore NOT follow --winui-acrylic-base:
+     in light mode that painted white text on a light acrylic sheet
+     (2026-12-04: "悬浮卡白底白字几乎无法阅读"). */
+  --winui-hovercard-base: #1f1f1f;
+  /* Text sitting on a --dsw-alias-label-primary fill (the host's inverse pair,
+     e.g. the question card's checked box). TextOnAccent is white for accent
+     buttons, so those must read the inverse of label-primary instead. */
+  --winui-on-label-primary: var(--dsw-alias-label-primary-inverted);
+  --dsw-alias-menu-icon: rgba(0, 0, 0, 0.6063);
+
+  /* Switch thumb --------------------------------------------------------- */
+  --dsw-alias-switch-thumb: rgba(0, 0, 0, 0.4458);
+
+  /* Motion: WinUI's control tokens (Common_themeresources_any.xaml) instead of
+     the shipped Material-ish 0.4/0.2 curve. */
+  --ds-ease-in-out: cubic-bezier(0, 0, 0, 1);      /* ControlFastOutSlowInKeySpline */
+  --ds-transition-duration: 0.167s;
+  --ds-transition-duration-fast: 0.083s;           /* ControlFasterAnimationDuration */
+  --ds-transition-duration-slow: 0.25s;            /* ControlNormalAnimationDuration */
+  --dsw-focus-ring-width: 2px;
+  --dsw-focus-ring-color: rgba(0, 0, 0, 0.8956);   /* FocusStrokeColorOuter */
+
+  /* Elevation: WinUI draws a 1px stroke and a soft shadow, not a wide glow. */
+  --dsw-elevation-stroke-color: rgba(0, 0, 0, 0.0578);
+  --dsw-mask-blur: blur(2px);
+  --dsw-menu-backdrop-filter: blur(30px) saturate(125%);
+
+  /* Skin-private knobs (consumed below, never by the host).
+
+     In-app Acrylic per AcrylicBrush_themeresources.xaml: the tint layers are
+     *light* — light `#FCFCFC` at 0.0 opacity, dark `#2C2C2C` at 0.15 — with a
+     luminosity layer over the blur. A heavy tint (0.8+) hides the blur
+     completely and the surface reads as a plain translucent mask, which is
+     exactly how it looked before these numbers were corrected. */
+  --winui-mica-tint: #f3f3f3;
+  --winui-mica-wash: rgba(0, 95, 184, 0.06);
+  /* Acrylic: base hue (documented tint) + one opacity per surface family.
+     The settings page overrides the alpha variables on <body>; the base hue
+     stays here so a user can only move opacity, never break the palette. */
+  --winui-acrylic-base: #fcfcfc;
+  --winui-alpha-sidebar: 56%;
+  --winui-alpha-menu: 50%;
+  --winui-alpha-select: 52%;
+  --winui-alpha-dialog: 46%;
+  --winui-acrylic-blur: blur(30px) saturate(125%);
+  /* Per-family blur gates: default to the shared blur; the opacity slider sets
+     a family's gate to `none` at 0% / 100% (fully transparent / fully opaque
+     need no Gaussian blur), saving the backdrop-filter cost at the extremes. */
+  --winui-blur-menu: var(--winui-acrylic-blur);
+  --winui-blur-select: var(--winui-acrylic-blur);
+  --winui-blur-dialog: var(--winui-acrylic-blur);
+  --winui-accent-fill: #0067c0;     /* AccentFillColorDefault @ light = Dark1 */
+  --winui-accent-hover: #0067c0;    /* same rung at 90% alpha, set in client  */
+  --winui-accent-pressed: #0067c0;  /* same rung at 80% alpha                 */
+  --winui-accent-text: #003e92;     /* AccentTextFillColorPrimary @ light = Dark2 */
+  --winui-nav-indicator: #0067c0;
+  /* NavigationView selected row: one SubtleFill step stronger than hover, so a
+     hovered neighbour cannot be mistaken for the selected row. */
+  --winui-nav-selected-fill: rgba(0, 0, 0, 0.0513);
+  /* Control fills for CheckBox / RadioButton / Slider (Common_themeresources). */
+  --winui-control-strong-fill: rgba(0, 0, 0, 0.447);   /* ControlStrongFillColorDefault #72000000 */
+  --winui-control-solid-fill: #ffffff;                 /* ControlSolidFillColorDefault */
+  --winui-control-alt-fill: rgba(0, 0, 0, 0.035);      /* ControlAltFillColorSecondary #09000000 */
+  --winui-control-stroke: rgba(0, 0, 0, 0.447);        /* ControlStrongStrokeColorDefault */
+  --winui-no-surface: 0;
+}
+
+/* ---------------------------------------------------------------------------
+ * 2. Tokens — dark palette
+ * ------------------------------------------------------------------------ */
+body[data-ds-dark-theme] {
+  --dsw-alias-bg-base: #202020;         /* SolidBackgroundFillColorBase */
+  --dsw-alias-bg-layer-1: #2c2c2c;      /* CardBackgroundFillColorDefault */
+  --dsw-alias-bg-layer-2: #282828;
+  --dsw-alias-bg-layer-3: #2c2c2c;
+  --dsw-alias-bg-overlay: #2c2c2c;
+  --dsw-alias-bg-module-platform: #282828;
+  --dsw-alias-bg-multi-select: #282828;
+  --dsw-alias-bg-skeleton: rgba(255, 255, 255, 0.08);
+  --dsw-alias-bg-mask-1: rgba(0, 0, 0, 0.50);
+  --dsw-alias-bg-mask-2: rgba(0, 0, 0, 0.20);
+  --dsw-alias-bg-mask-3: rgba(0, 0, 0, 0.48);
+
+  --dsw-alias-border-l1: rgba(255, 255, 255, 0.0837);
+  --dsw-alias-border-l2: rgba(255, 255, 255, 0.0837);
+  --dsw-alias-border-l2-darkmode-thin: rgba(255, 255, 255, 0.0837);
+  --dsw-alias-border-l3: rgba(255, 255, 255, 0.0930);
+  --dsw-alias-border-l4: rgba(255, 255, 255, 0.5442);
+  --dsw-alias-border-inverted: rgba(255, 255, 255, 0.06);
+  --dsw-alias-border-inverted2: rgba(255, 255, 255, 0.08);
+  --dsw-alias-border-selected: #60cdff;
+
+  --dsw-alias-label-primary: #ffffff;
+  --dsw-alias-label-secondary: rgba(255, 255, 255, 0.786);
+  --dsw-alias-label-tertiary: rgba(255, 255, 255, 0.5442);
+  --dsw-alias-label-caption: rgba(255, 255, 255, 0.4458);
+  --dsw-alias-label-dimmed: rgba(255, 255, 255, 0.3614);
+  --dsw-alias-label-on-color: #000000;
+  /* TextOnAccentFillColorPrimary is white in BOTH palettes. It was #000000
+     here, so the dark accent button painted black text on the accent fill
+     (2026-12-03 "新会话文字在深色模式下还是黑的"). */
+  --dsw-alias-label-primary-foreground: #ffffff;
+  --dsw-alias-label-primary-inverted: #1f1f1f;
+  --dsw-alias-label-primary-dimmed: #ffffff;
+  --dsw-alias-label-primary-bluish: #d6e4f0;
+  --dsw-alias-label-shimmer: rgba(255, 255, 255, 0.45);
+
+  --dsw-alias-interactive-bg-hover: rgba(255, 255, 255, 0.0605);
+  --dsw-alias-interactive-bg-active: rgba(255, 255, 255, 0.0419);
+  --dsw-alias-interactive-bg-selected: rgba(255, 255, 255, 0.0605);
+  --dsw-alias-interactive-bg-hover-solid: #2c2c2c;
+  --dsw-alias-interactive-bg-hover-accent: rgba(96, 205, 255, 0.12);
+  --dsw-alias-interactive-bg-hover-danger: rgba(255, 153, 164, 0.12);
+
+  --dsw-alias-button-elevated-fill: rgba(255, 255, 255, 0.0605);
+  /* See the light-palette note: host primary controls read these tokens. */
+  --dsw-alias-button-primary-fill: var(--winui-accent-fill);
+  --dsw-alias-button-primary-hover: var(--winui-accent-hover);
+  --dsw-alias-button-primary-dimmed: color-mix(in srgb, var(--winui-accent-fill) 40%, transparent);
+  --dsw-alias-button-floating-fill: #2c2c2c;
+  --dsw-alias-button-floating-hover: #333333;
+  --dsw-alias-button-ghost-active-fill: rgba(255, 255, 255, 0.0605);
+  --dsw-alias-button-ghost-active-hover: rgba(255, 255, 255, 0.0419);
+  --dsw-alias-button-ghost-active-border: rgba(255, 255, 255, 0.0930);
+  --dsw-alias-button-tool-bar-fill: rgba(255, 255, 255, 0.0605);
+  --dsw-alias-button-tool-bar-fill-invisible: rgba(255, 255, 255, 0.0400);
+  --dsw-alias-button-tool-bar-hover: rgba(255, 255, 255, 0.0837);
+  --dsw-alias-card-fill: #2c2c2c;
+  --dsw-alias-card-fill-hover: #333333;
+  --dsw-alias-card-tile-fill: rgba(255, 255, 255, 0.05);
+
+  --dsw-specific-sidebar-fill: #202020;
+  --dsw-specific-sidebar-nav-item-active: rgba(255, 255, 255, 0.0605);
+  --dsw-specific-sidebar-nav-item-active-accent: rgba(96, 205, 255, 0.12);
+  --dsw-specific-input-major: rgba(255, 255, 255, 0.0605);
+  --dsw-specific-menu: rgba(44, 44, 44, 0.85);
+  --dsw-alias-menu-group-header-fill: rgba(44, 44, 44, 0.94);
+  --dsw-specific-selector: #282828;
+  --dsw-specific-tip: #282828;
+  --dsw-specific-bubble: #2c2c2c;
+  --dsw-specific-bubble-highlight: #383838;
+  --dsw-specific-login-input: #2c2c2c;
+
+  --dsw-alias-state-error-primary: #ff99a4;
+  --dsw-alias-state-error-secondary: #ff99a4;
+  --dsw-alias-state-success-primary: #6ccb5f;
+  --dsw-alias-state-success-secondary: #6ccb5f;
+  --dsw-alias-state-success-tertiary: #393d1b;
+  --dsw-alias-state-warn-primary: #fce100;
+  --dsw-alias-state-warn-secondary: #fce100;
+  --dsw-alias-state-warn-label: #fce100;
+  --dsw-alias-state-warn-tertiary: #433519;
+  --dsw-alias-state-idle-primary: rgba(255, 255, 255, 0.3608);
+  --dsw-alias-state-done-primary: #c084fc;
+
+  --dsw-alias-markdown-code-block: #1f1f1f;
+  --dsw-alias-markdown-code-block-banner: #2c2c2c;
+  --dsw-alias-markdown-inline-code: #2c2c2c;
+  --dsw-alias-markdown-citation: #2c2c2c;
+  --dsw-alias-markdown-code-segment-selected: #2c2c2c;
+  --dsw-alias-markdown-code-segment-unselected: #1f1f1f;
+  --dsw-alias-markdown-placeholder: #2c2c2c;
+  --dsw-alias-markdown-tag: #2c2c2c;
+
+  --dsw-alias-scrollbar-bg-l1: rgba(255, 255, 255, 0.4458);
+  --dsw-alias-scrollbar-bg-l2: rgba(255, 255, 255, 0.4458);
+  --dsw-alias-scrollbar-hover-l1: rgba(255, 255, 255, 0.58);
+  --dsw-alias-scrollbar-hover-l2: rgba(255, 255, 255, 0.58);
+  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l1);
+  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l1);
+
+  --dsw-alias-tooltip-bg: #2c2c2c;
+  --dsw-alias-tooltip-label: #ffffff;
+  --dsw-alias-toast-bg: #2c2c2c;
+  --dsw-alias-toast-label: #ffffff;
+  --dsw-alias-hovercard-bg: #2c2c2c;
+  --dsw-alias-hovercard-label-primary: #ffffff;
+  --dsw-alias-hovercard-label-secondary: rgba(255, 255, 255, 0.786);
+  --dsw-alias-hovercard-label-tertiary: rgba(255, 255, 255, 0.5442);
+  /* See the light-palette note: the compact hovercard frost stays dark in
+     BOTH palettes because its labels are white in both. */
+  --winui-hovercard-base: #2c2c2c;
+  --winui-on-label-primary: var(--dsw-alias-label-primary-inverted);
+  --dsw-alias-menu-icon: #ffffff;
+
+  --dsw-alias-switch-thumb: rgba(255, 255, 255, 0.786);
+
+  --dsw-focus-ring-color: #ffffff;
+  --dsw-elevation-stroke-color: rgba(0, 0, 0, 0.36);
+
+  --winui-mica-tint: #202020;
+  --winui-mica-wash: rgba(96, 205, 255, 0.055);
+  --winui-acrylic-base: #2c2c2c;
+  --winui-alpha-sidebar: 48%;
+  --winui-alpha-menu: 42%;
+  --winui-alpha-select: 46%;
+  --winui-alpha-dialog: 38%;
+  --winui-accent-fill: #4cc2ff;     /* AccentFillColorDefault @ dark = Light2 */
+  --winui-accent-hover: #4cc2ff;
+  --winui-accent-pressed: #4cc2ff;
+  --winui-accent-text: #99ebff;     /* AccentTextFillColorPrimary @ dark = Light3 */
+  --winui-nav-indicator: #4cc2ff;
+  /* One SubtleFill step stronger than hover; the accent bar still marks the
+     selection, but the row itself no longer matches a hovered neighbour. */
+  --winui-nav-selected-fill: rgba(255, 255, 255, 0.0837);
+  --winui-control-strong-fill: rgba(255, 255, 255, 0.545); /* ControlStrongFillColorDefault #8BFFFFFF */
+  --winui-control-solid-fill: #454545;                     /* ControlSolidFillColorDefault (dark 待核) */
+  --winui-control-alt-fill: rgba(255, 255, 255, 0.0605);   /* ControlAltFillColorSecondary #0FFFFFFF */
+  --winui-control-stroke: rgba(255, 255, 255, 0.545);      /* ControlStrongStrokeColorDefault */
+}
+
+/* ---------------------------------------------------------------------------
+ * 3. Typography — Segoe UI Variable (Fluent's documented UI face) with the
+ *    Chinese UI face Microsoft documents for Simplified Chinese.
+ *    `font-optical-sizing` only engages when the variable face is named.
+ * ------------------------------------------------------------------------ */
+/* Only the *default* stack is replaced. `--dsh-font-family-text` is the user's
+   own pick from the Appearance settings row; base.css composes
+   `var(--dsh-font-family-text, var(--dsh-font-family-text-default))`, so a user
+   who chose a font keeps it and everyone else gets Segoe UI Variable. */
+html[data-winui3-typeface] {
+  --dsh-font-family-text-default: 'Segoe UI Variable Text', 'Segoe UI Variable',
+    'Segoe UI', 'Microsoft YaHei UI', 'Microsoft YaHei', system-ui, sans-serif;
+  --dsh-font-family-code-default: 'Cascadia Mono', 'Cascadia Code', Consolas,
+    'Microsoft YaHei UI', monospace;
+}
+
+html[data-winui3-typeface] h1,
+html[data-winui3-typeface] h2,
+html[data-winui3-typeface] h3 {
+  font-family: 'Segoe UI Variable Display', 'Segoe UI Variable Display Small',
+    'Segoe UI Variable', 'Segoe UI', 'Microsoft YaHei UI', system-ui, sans-serif;
+  font-optical-sizing: auto;
+}
+
+/* Optical sizing only engages when the variable face is named. */
+html[data-winui3-typeface] body {
+  font-optical-sizing: auto;
+  letter-spacing: 0;
+}
+
+/* ---------------------------------------------------------------------------
+ * 4. Windows chrome — the caption row the shell already reserves.
+ *    `html[data-windows-titlebar]` is published by the desktop preload; the
+ *    frame branch in ui-layout eats the 40px band with the sidebar fill.
+ * ------------------------------------------------------------------------ */
+html[data-windows-titlebar] body {
+  /* The shell samples --dsw-specific-sidebar-fill through a canvas and pushes
+     it into setTitleBarOverlay, so the caption glyphs follow this value. */
+  --winui-content-radius: 8px;
+}
+
+html[data-windows-titlebar] .frame,
+html[data-windows-titlebar] [class*='_frame'] {
+  background: var(--winui-mica-tint);
+}
+
+/* The content column top is square so the conversation header aligns flush
+   with the workspace sidebar (user request 2026-11-28). */
+html[data-windows-titlebar] [class*='_centerCol'] {
+  border-radius: 0;
+  overflow: hidden;
+}
+
+/* ---------------------------------------------------------------------------
+ * 5. Mica — the conversation surface
+ *
+ * Mica is a *window* backdrop and is already engaged on this window at the
+ * DWM level (DWMWA_SYSTEMBACKDROP_TYPE = 2); it is invisible because the page
+ * paints an opaque body over it. Until the shell drops its opaque background
+ * this is the documented fallback: SolidBackgroundFillColorBase plus a single
+ * faint accent wash, never a second blur.
+ * ------------------------------------------------------------------------ */
+body {
+  --winui-mica-surface:
+    radial-gradient(120% 80% at 18% 0%, var(--winui-mica-wash), transparent 62%),
+    var(--winui-mica-tint);
+}
+
+/* The conversation root paints --dsw-alias-bg-base; the frame and the sheet
+   beneath it carry Mica so the whole column reads as one base layer. */
+[data-slot='main'] > *,
+[class*='_conversationRoot'],
+[class*='_root']:has(> [data-slot='conversation.header']),
+[class*='_root_']:has(> [data-slot='conversation.header']) {
+  background: var(--winui-mica-surface);
+}
+
+/* The conversation scroller must not paint its own gradient over Mica. */
+[data-slot='conversation.session'] [class*='_scrollBody'],
+[data-slot='main'] [class*='_scrollBody'] {
+  background: transparent;
+}
+
+/* Above Mica, WinUI puts a single content layer: LayerFillColorDefault, which
+   is white at 50% in light and a translucent lift in dark. */
+[data-slot='conversation.session'] [class*='_body'],
+[data-slot='main'] [class*='_viewArea'] {
+  background-color: transparent;
+}
+
+/* The conversation title bar floats over the top of the scrolling message area
+   so messages actually travel behind its Acrylic blur. The slot wrapper is
+   display:contents; KK6qrW_root is a flex column, so pulling _scrollBody up
+   under the 76px header with matching top padding keeps the resting layout
+   identical while letting scrolled messages pass behind the frosted bar.
+   The header itself is a rectangle that aligns flush with the workspace. */
+[data-slot='conversation.header'] > * {
+  position: relative;
+  z-index: 10;
+  background: color-mix(in srgb, var(--winui-acrylic-base) var(--winui-alpha-menu), transparent);
+  -webkit-backdrop-filter: var(--winui-blur-menu);
+  backdrop-filter: var(--winui-blur-menu);
+  border-bottom: 1px solid var(--dsw-alias-border-l2);
+}
+
+[class*='_root']:has(> [data-slot='conversation.header'] > *) [class*='_scrollBody'] {
+  margin-top: -76px;
+  padding-top: 76px;
+}
+
+/* ---------------------------------------------------------------------------
+ * 6. Acrylic — panels, popovers, transient surfaces
+ *
+ * In-app Acrylic per AcrylicBrush_themeresources.xaml is a *tint layer over a
+ * Gaussian blur*. The tint must carry a real alpha: at 0 the blur passes the
+ * page underneath through unfiltered and the surface stops reading as a layer
+ * at all. Measured on the live page, the composer painted
+ * `rgba(252, 252, 252, 0)` — no fill — which is exactly the pale band the user
+ * saw in light mode.
+ *
+ * Every surface family reads its own alpha variable so the plugin's settings
+ * page can retune one family without touching the others. Values are
+ * percentages and the fill is composed with `color-mix`, so the base hue stays
+ * the documented one while only the opacity moves.
+ * ------------------------------------------------------------------------ */
+/* Sidebar Acrylic lives on a SINGLE ::before layer of _sidebarCol, NEVER on
+   _sidebarCol or [data-slot='sidebar'] > * directly:
+   1. Per CSS Filter Effects / Backdrop Filter spec, setting `backdrop-filter`
+      on an ancestor turns it into the containing block for every `position:
+      fixed` descendant. That hijacked `OgAdAW_toggle` (the collapse/expand
+      button, which is `position: fixed; top: 6px; left: 12px` in the titlebar)
+      into `OgAdAW_root` (top: 40px → 46px), crashing it straight into
+      `OgAdAW_logoRow` and clipping it away completely when collapsed!
+      `isolation: isolate` creates a stacking context WITHOUT hijacking fixed
+      positioning, so ::before at z-index:-1 stays inside _sidebarCol while
+      OgAdAW_toggle stays anchored to the viewport titlebar.
+   2. Painting only ONE layer (and keeping _root/_scrollRegion/_footArea
+      transparent with host overflow gradients cleared) eliminates double-stack
+      acrylic darkening and the colour seam at the bottom of the workspace. */
+[class*='_sidebarCol'] {
+  position: relative;
+  isolation: isolate;
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+[class*='_sidebarCol']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--winui-acrylic-base) var(--winui-alpha-sidebar), transparent);
+  -webkit-backdrop-filter: var(--winui-acrylic-blur);
+  backdrop-filter: var(--winui-acrylic-blur);
+}
+
+[data-slot='sidebar'] > *,
+[class*='_scrollRegion'],
+[class*='_footArea'] {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Clear any host solid-colour overflow gradient on the scroll region: our
+   edge-fade.js already provides a true-alpha mask, and a host solid gradient
+   causes a visible colour step against the Acrylic sidebar base. */
+[class*='_scrollRegion']::before,
+[class*='_scrollRegion']::after {
+  background: none !important;
+  background-image: none !important;
+}
+
+/* The host also ships a dedicated `_scrollFade` overlay child that fades to a
+   SOLID base colour (measured: linear-gradient(transparent, #202020)). That end
+   colour does not match the translucent Acrylic base, producing the hard
+   "colour cutoff" seam above the footer. Remove it; edge-fade.js's true-alpha
+   mask fades to transparent over the uniform base instead (no colour step). */
+[class*='_scrollFade'] {
+  display: none !important;
+}
+
+/* Grain: the noise layer Acrylic composites above its tint. Kept at 1.6% and
+   in a compositing-only pseudo-element so it never repaints on scroll. */
+[class*='_sidebarCol']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.016;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 120px 120px;
+  border-radius: inherit;
+  z-index: -1;
+}
+
+/* The settings dialog: Acrylic over the smoke mask, 8px radius, 1px stroke. */
+[data-shortcut-modal='settings'],
+[role='dialog'] {
+  --winui-dialog-radius: 8px;
+  border-radius: var(--winui-dialog-radius);
+  isolation: isolate;
+  background: color-mix(in srgb, var(--winui-acrylic-base) var(--winui-alpha-menu), transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow:
+    0 0 0 1px var(--dsw-alias-border-l3),
+    0 8px 16px rgba(0, 0, 0, 0.14);
+  overflow: hidden;
+}
+
+/* SmokeFillColorDefault is one translucent black in both palettes. */
+[data-shortcut-modal='settings'] + [class*='_mask'],
+[class*='_mask']:has(+ [data-shortcut-modal='settings']) {
+  background: rgba(0, 0, 0, 0.30);
+  -webkit-backdrop-filter: var(--winui-blur-menu);
+  backdrop-filter: var(--winui-blur-menu);
+}
+
+/* Menus — Fluent's transient Acrylic. `role="menu"` / `_surface._menu` /
+   `_surface._list_` is the single outermost surface, and the host already
+   paints its material: a full-size `_material_*` backing layer with
+   `background: var(--dsw-menu-surface-fill)` and
+   `backdrop-filter: var(--dsw-menu-backdrop-filter)`.
+   So the skin does NOT repaint it (2026-12-13 cleanup): it only retints the
+   host's token with the Acrylic family the opacity slider drives, and keeps the
+   nested-layer dedupe below so a submenu cannot stack a second material.
+   `--dsw-menu-backdrop-filter` is ours (the host theme leaves it empty), which
+   is why the blur still comes from the skin. */
+[role='menu'],
+[class*='_surface'][class*='_menu'],
+[class*='_surface'][class*='_list_'],
+[class*='_0yahUa_menu'] {
+  isolation: isolate;
+  --dsw-menu-surface-fill: color-mix(in srgb, var(--winui-acrylic-base) var(--winui-alpha-menu), transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-radius: 8px;
+  box-shadow:
+    0 0 0 1px var(--dsw-alias-border-l3),
+    0 8px 16px rgba(0, 0, 0, 0.14);
+}
+
+/* Blur lives on a ::before layer for dialogs: a backdrop-filter on the
+   surface itself makes it a backdrop root, so any dropdown / submenu rendered
+   INSIDE it would sample nothing and look fully transparent. Menus are absent
+   here on purpose: their `_material` carries the filter. */
+[data-shortcut-modal='settings']::before,
+[role='dialog']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  -webkit-backdrop-filter: var(--winui-blur-menu);
+  backdrop-filter: var(--winui-blur-menu);
+}
+
+/* Only materials of NESTED surfaces are neutralised; the outermost menu's own
+   material is the one we retinted above. */
+[role='menu'] [class*='_surface'] [class*='_material'],
+[role='menu'] [role='menu'] [class*='_material'],
+[class*='_surface'][class*='_menu'] [class*='_surface'] [class*='_material'],
+[role='listbox'] [class*='_material'] {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* The same double-stack trap applies to the listbox viewport: the "/" command
+   menu paints its outer `_surface … _menu` with the menu family AND its inner
+   `role="listbox"` viewport (`_0yahUa_viewport`) with the select family, so the
+   popover looks foggy/opaque instead of frosted. Neutralize every inner
+   painter (viewport or listbox) inside a menu surface: only the outermost
+   surface carries Acrylic. */
+[role='menu'] [role='listbox'],
+[class*='_surface'][class*='_menu'] [role='listbox'],
+[class*='_surface'][class*='_list_'] [role='listbox'],
+[role='menu'] [class*='_viewport'],
+[class*='_surface'][class*='_menu'] [class*='_viewport'],
+[class*='_surface'][class*='_list_'] [class*='_viewport'] {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* The model picker nests a SECOND painted panel (its own `_surface`/`_list`/
+   `_panel`/scroller) inside the outer acrylic `_surface … _menu`, which reads
+   as a stacked opaque rectangle (user: "模型页还是叠层的"). Neutralize every
+   nested painter so only the outermost surface carries Acrylic. The search
+   TextBox keeps its own field fill (it is a control, not a surface). */
+[class*='_surface'] [class*='_surface']:not([class*='_menu']):not([role='menu']):not([class*='_popover']):not([class*='_guide']),
+[role='menu'] [class*='_list_'],
+[class*='_surface'][class*='_menu'] [class*='_list_'],
+[class*='_surface'][class*='_menu'] [class*='_panel'],
+[class*='_surface'][class*='_menu'] [class*='_scroll'],
+[class*='_surface'][class*='_menu'] [class*='_body'] {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Select / dropdown popovers are a different family from menus in Fluent: they
+   keep their own opacity knob (--winui-alpha-select). The host's dropdown
+   container class is a hash, so the hooks are the ARIA listbox role, the
+   elements that only mark their *options*, and the popover shapes seen across
+   this app's selects — the model picker, the workspace switcher, every combobox
+   the settings pages render. Blur and tint live in ONE rule so a surface can
+   never end up with blur but no tint (the composer white-band defect). */
+[role='listbox'],
+[class*='_popover']:has([role='option']),
+[class*='_menu']:has([role='option']),
+[class*='_dropdown']:has([role='option']),
+[class*='_listbox'],
+[class*='_dropdownList'],
+[class*='_optionsList'],
+[class*='_selectSurface']:has([role='option']) {
+  background: color-mix(in srgb, var(--winui-acrylic-base) var(--winui-alpha-select), transparent);
+  -webkit-backdrop-filter: var(--winui-blur-select);
+  backdrop-filter: var(--winui-blur-select);
+  border-radius: 8px;
+  box-shadow:
+    0 0 0 1px var(--dsw-alias-border-l3),
+    0 8px 16px rgba(0, 0, 0, 0.14);
+}
+
+/* Only the popover surface carries the filter — the rows inside stay
+   transparent, or the blur stacks per row. */
+[role='listbox'] [role='option'],
+[class*='_popover']:has([role='option']) [role='option'],
+[class*='_listbox'] [role='option'] {
+  background-color: transparent;
+}
+
+/* ---------------------------------------------------------------------------
+ * 7. NavigationView — the two lists the request names
+ *
+ * WinUI's presenter: 36px min item, 4px inset, OverlayCornerRadius 8,
+ * SubtleFillColorSecondary on hover, SurgicalFillColorSecondary when
+ * selected, and a 3×16px bar at AccentFillColorDefault that *travels*.
+ * The travel itself is driven by client.mjs (see the comment there); the CSS
+ * only owns the geometry and the states.
+ * ------------------------------------------------------------------------ */
+
+/* The lists' rows only need the pill language; the bar no longer lives inside
+   them, so no containing block is required here. */
+[class*='_navCell'],
+[data-slot='sidebar.workspaces'] [class*='_sessionRow'],
+[data-slot='sidebar.workspaces'] [class*='_projectRow'],
+[data-slot='sidebar.workspaces'] [class*='_searchResultRow'] {
+  border-radius: 8px;
+}
+nav [class*='_navCell'],
+[data-shortcut-modal='settings'] nav button {
+  margin-inline: 4px;
+  border-radius: 8px !important;
+  padding: 6px 12px 6px 10px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  color: var(--dsw-alias-label-primary);
+  position: relative;
+  isolation: isolate;
+  transition:
+    background-color var(--ds-transition-duration-fast) var(--ds-ease-in-out),
+    color var(--ds-transition-duration-fast) var(--ds-ease-in-out);
+}
+
+@media (hover: hover) {
+  nav [class*='_navCell']:hover {
+    background-color: var(--dsw-alias-interactive-bg-hover) !important;
+  }
+}
+
+nav [class*='_navCell']:active {
+  background-color: var(--dsw-alias-interactive-bg-active) !important;
+}
+
+/* Selected: SubtleFillColorSecondary, not an accent tint — the accent lives
+   on the bar, exactly as in WinUI.
+
+   No font-weight change on selection. Windows' NavigationViewItem does not
+   bold the selected item: it marks it with the bar and a fill. Bolding is also
+   the one property that cannot be transitioned, so it snapped while the fill
+   eased — that mismatch is what reads as an unnatural workspace transition.
+   The selected label uses TextFillColorPrimary and the rest Secondary, which
+   *is* what the control does and does animate. */
+nav [class*='_navCell'][aria-current='true'] {
+  background-color: var(--winui-nav-selected-fill, var(--dsw-alias-interactive-bg-selected, var(--dsw-alias-interactive-bg-hover))) !important;
+  color: var(--dsw-alias-label-primary);
+  font-weight: inherit;
+}
+
+nav [class*='_navCell'][aria-current='true']:hover {
+  background-color: var(--winui-nav-selected-fill, var(--dsw-alias-interactive-bg-selected, var(--dsw-alias-interactive-bg-hover))) !important;
+}
+
+/* Session rows in the workspace tree: the same NavigationView language.
+   Same reasoning as the settings rail — the fill and the label colour ease over
+   83ms (ControlFastOutSlowIn), the weight does not change at all. */
+[data-slot='sidebar.workspaces'] [class*='_sessionRow'],
+[data-slot='sidebar.workspaces'] [class*='_projectRow'],
+[data-slot='sidebar.workspaces'] [class*='_searchResultRow'] {
+  border-radius: 8px;
+  min-height: 32px;
+  position: relative;
+  isolation: isolate;
+  transition:
+    background-color var(--ds-transition-duration-fast) var(--ds-ease-in-out),
+    color var(--ds-transition-duration-fast) var(--ds-ease-in-out);
+}
+
+[data-slot='sidebar.workspaces'] [role='treeitem'][aria-selected='true'],
+[data-slot='sidebar.workspaces'] [class*='_sessionRow'][aria-selected='true'] {
+  background-color: var(--winui-nav-selected-fill, var(--dsw-alias-interactive-bg-selected, var(--dsw-alias-interactive-bg-hover))) !important;
+  color: var(--dsw-alias-label-primary);
+  font-weight: inherit;
+}
+
+/* A hovered, not-selected neighbour stays on the lighter hover step. Without
+   this, hover and selection shared one fill and the accent bar looked offset
+   by one row even though it was on the correct row. */
+@media (hover: hover) {
+  [data-slot='sidebar.workspaces'] [role='treeitem']:not([aria-selected='true']):hover {
+    background-color: var(--dsw-alias-interactive-bg-hover) !important;
+  }
+}
+
+/* The travelling bar. It is `position: fixed` and lives on <body>: the lists
+   nest several containers, so a bar placed *inside* a row's container would be
+   drawn once per nesting level. client.mjs owns top/left/height in viewport
+   pixels, so this only fixes the paint.
+
+   z-index must clear the *settings modal*, which the host portals to <body> at
+   a four-figure z-index. At a small value the bar rendered underneath the panel
+   and the settings rail looked unmarked — the bar existed but was invisible. */
+.winui3-indicator {
+  position: fixed;
+  width: 3px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--winui-nav-indicator);
+  pointer-events: none;
+  /* Layer rule: the bar belongs to the surface its list lives on, so it must
+     travel with that surface's stacking level.
+       - A list in the page chrome (the sidebar workspace tree) sits UNDER the
+         host's overlays: dialogs are 1000, menus/toasts 1100. The bar is 900 so
+         opening the image lightbox, a modal, or a menu covers it structurally,
+         without any per-overlay selector list to maintain. This is the fix for
+         the bar surviving on top of the photo.
+       - A list that lives INSIDE a host overlay (the settings rail is inside
+         `.overlay { z-index: 1000 }`) needs to beat that overlay, or the bar
+         would be buried by the very surface hosting it. `place()` sets
+         `data-winui3-layer="overlay"` for those lists.
+     A single global z-index cannot satisfy both: four-figure values put the
+     sidebar bar over every dialog, and a flat 900 buries the settings bar. */
+  z-index: 900;
+  will-change: top, height;
+}
+
+.winui3-indicator[data-winui3-layer='overlay'] {
+  /* Above the host's overlay scale (dialog 1000 / menu 1100) and above the
+     skin's own popover chrome (1200) — the settings rail's bar is the only bar
+     that has to sit on top of the modal containing it. */
+  z-index: 1300;
+}
+
+/* The workspace bar also has to die when its tree is simply not mounted (the
+   settings page replaces the sidebar tree in some host builds).
+
+   The former "hide the bar while the settings modal is open" rule is gone: the
+   cover check in selection-bar.js now decides from what is actually painted
+   under the row, so the settings modal, the image lightbox and any future
+   portalled dialog all suppress the bar without a selector list to maintain. */
+html:not(:has([data-slot="sidebar.workspaces"])) .winui3-indicator[data-winui3-list="workspace"] {
+  display: none;
+}
+
+/* ---------------------------------------------------------------------------
+ * 8. Controls
+ * ------------------------------------------------------------------------ */
+
+/* Button — WinUI: 32px, ControlCornerRadius 4, 1px elevation border,
+   ControlFillColorDefault, 83ms BackgroundTransition.
+   The :not() chain keeps this DEFAULT fill away from intent variants
+   (primary/accent/ghost/newSession). Without it, this (0,3,0) selector
+   outranked the (0,2,0) accent rule and painted primary buttons with the
+   light-mode white elevated fill while their label stayed white — invisible
+   text (the "添加插件" defect). */
+[class*='_button']:not([class*='_iconButton']):not([class*='_icon']):not([class*='_primary']):not([class*='_buttonPrimary']):not([class*='_ghost']):not([class*='_accent']):not([class*='_newSession']) {
+  border-radius: 4px;
+  font-size: 14px;
+  line-height: 20px;
+  border: 1px solid var(--dsw-alias-border-l3);
+  background-color: var(--dsw-alias-button-elevated-fill);
+  transition:
+    background-color var(--ds-transition-duration-fast) var(--ds-ease-in-out),
+    border-color var(--ds-transition-duration-fast) var(--ds-ease-in-out);
+}
+
+/* Accent button: AccentFillColorDefault is the *accent* rung, and its hover
+   and pressed states are that same rung at 90% and 80% alpha — which is why
+   they are derived in client.mjs rather than picked by hand here. The label
+   is TextOnAccentFillColorPrimary (white) so it stays legible on the accent
+   in BOTH palettes. */
+[class*='_buttonPrimary'],
+[class*='_primary'][class*='_button'],
+[class*='_accent'][class*='_button'],
+[data-slot='sidebar'] button[class*='_newSession'] {
+  background-color: var(--winui-accent-fill);
+  color: var(--dsw-alias-label-primary-foreground);
+  border-color: transparent;
+}
+
+@media (hover: hover) {
+  [class*='_buttonPrimary']:hover,
+  [class*='_primary'][class*='_button']:hover,
+  [class*='_accent'][class*='_button']:hover,
+  [data-slot='sidebar'] button[class*='_newSession']:hover {
+    background-color: var(--winui-accent-hover);
+  }
+}
+
+[class*='_buttonPrimary']:active,
+[class*='_primary'][class*='_button']:active,
+[class*='_accent'][class*='_button']:active,
+[data-slot='sidebar'] button[class*='_newSession']:active {
+  background-color: var(--winui-accent-pressed);
+}
+
+/* Subtle (ghost) button: transparent at rest. */
+[class*='_ghost'] {
+  border-color: transparent;
+  background-color: transparent;
+}
+
+@media (hover: hover) {
+  [class*='_ghost']:hover {
+    background-color: var(--dsw-alias-interactive-bg-hover);
+    border-color: transparent;
+  }
+}
+
+[class*='_ghost']:active {
+  background-color: var(--dsw-alias-interactive-bg-active);
+}
+
+/* Icon buttons keep the 4px control radius and gain the subtle hover. */
+[class*='_iconButton'] {
+  border-radius: 4px;
+  transition: background-color var(--ds-transition-duration-fast) var(--ds-ease-in-out);
+}
+
+/* Inverse pair, not TextOnAccent. The question card's checked box paints
+   `--dsw-alias-label-primary` behind a `--dsw-alias-label-primary-foreground`
+   check (QuestionComposer.module.css), so it needs the inverse of
+   label-primary — white in light mode, dark in dark mode. Reading the skin's
+   white TextOnAccent made the dark-mode check white on a white box. */
+[class*='_checkboxChecked'] {
+  color: var(--winui-on-label-primary) !important;
+}
+
+/* ToggleSwitch — WinUI: 40×20 track, ControlAltFillColorSecondary off,
+   AccentFillColorDefault on, TextOnAccentFillColorPrimary knob when on,
+   12px knob with a 2px inset. */
+/* The host's own switch rules read `--dsw-alias-brand-primary` for the ON
+   track. Remap it inside the switch scope as well, so the accent wins whichever
+   rule the cascade picks (some switches were reported as not following the
+   system colour, 2026-12-14). */
+[role='switch'] {
+  --dsw-alias-brand-primary: var(--winui-accent-fill);
+}
+
+[role='switch'][class*='_switch'] {
+  width: 40px;
+  height: 20px;
+  padding: 2px;
+  border-radius: 999px;
+  background-color: rgba(0, 0, 0, 0.20);
+  border: 1px solid var(--dsw-alias-border-l4);
+  box-sizing: border-box;
+  transition:
+    background-color var(--ds-transition-duration-fast) var(--ds-ease-in-out),
+    border-color var(--ds-transition-duration-fast) var(--ds-ease-in-out);
+}
+
+body[data-ds-dark-theme] [role='switch'][class*='_switch'] {
+  /* WinUI dark off-track is a LIGHT translucent fill, not black-on-black. */
+  background-color: rgba(255, 255, 255, 0.0605);
+}
+
+body[data-ds-dark-theme] [role='switch'][class*='_switch'][aria-checked='false'] [class*='_thumb'] {
+  /* WinUI dark off-knob is TextFillColorSecondary (light grey), not black. */
+  background-color: rgba(255, 255, 255, 0.78);
+}
+
+[role='switch'][class*='_switch'][aria-checked='true'] {
+  background-color: var(--winui-accent-fill);
+  border-color: transparent;
+}
+
+[role='switch'][class*='_switch'] [class*='_thumb'] {
+  width: 12px;
+  height: 12px;
+  background-color: rgba(0, 0, 0, 0.6063);
+  transition:
+    transform 167ms cubic-bezier(0, 0, 0, 1),
+    background-color 83ms linear,
+    width 167ms cubic-bezier(0, 0, 0, 1),
+    height 167ms cubic-bezier(0, 0, 0, 1);
+}
+
+[role='switch'][class*='_switch'][aria-checked='true'] [class*='_thumb'] {
+  background-color: var(--dsw-alias-label-primary-foreground);
+  /* WinUI grows the knob on press; the resting on-state is 12px at x+20. */
+  transform: translateX(20px);
+}
+
+[role='switch'][class*='_switch'][aria-checked='false'] [class*='_thumb'] {
+  transform: translateX(0);
+}
+
+/* Settings-page ToggleSwitch, declared for the skin's OWN classes instead of
+   borrowing the host's `_switch`/`_thumb` hooks: the host's thumb carries its
+   radius in its own class, so borrowing the pattern left our knob a square
+   (2026-12-12). Same WinUI geometry, self-contained. */
+.winui3-toggle {
+  display: flex;
+  align-items: center;
+  width: 40px;
+  height: 20px;
+  /* 4px knob inset on every side, as in WinUI: 1px border + 3px padding puts
+     the 12px knob exactly 4px from the track edge, so the on-state gap on the
+     right equals the off-state gap on the left. */
+  padding: 3px;
+  box-sizing: border-box;
+  appearance: none;
+  border: 1px solid var(--dsw-alias-border-l4);
+  border-radius: 999px;
+  background-color: rgba(0, 0, 0, 0.20);
+  cursor: pointer;
+  transition:
+    background-color var(--ds-transition-duration-fast) var(--ds-ease-in-out),
+    border-color var(--ds-transition-duration-fast) var(--ds-ease-in-out);
+}
+
+body[data-ds-dark-theme] .winui3-toggle {
+  background-color: rgba(255, 255, 255, 0.0605);
+}
+
+.winui3-toggle-knob {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background-color: rgba(0, 0, 0, 0.6063);
+  transition:
+    transform 167ms cubic-bezier(0, 0, 0, 1),
+    background-color 83ms linear;
+}
+
+body[data-ds-dark-theme] .winui3-toggle[aria-checked='false'] .winui3-toggle-knob {
+  background-color: rgba(255, 255, 255, 0.78);
+}
+
+.winui3-toggle[aria-checked='true'] {
+  background-color: var(--winui-accent-fill);
+  border-color: transparent;
+}
+
+.winui3-toggle[aria-checked='true'] .winui3-toggle-knob {
+  background-color: var(--dsw-alias-label-primary-foreground);
+  transform: translateX(20px);
+}
+
+/* Dark on-state repeats the track/knob so the body-prefixed off rules above
+   cannot win on specificity (same trap as the host switch). */
+body[data-ds-dark-theme] .winui3-toggle[aria-checked='true'] {
+  background-color: var(--winui-accent-fill);
+  border-color: transparent;
+}
+
+body[data-ds-dark-theme] .winui3-toggle[aria-checked='true'] .winui3-toggle-knob {
+  background-color: var(--dsw-alias-label-primary-foreground);
+}
+
+.winui3-toggle[aria-checked='false'] .winui3-toggle-knob {
+  transform: translateX(0);
+}
+
+/* Dark on-state must outrank the body-prefixed dark OFF rules above (which
+   otherwise win on specificity and leave an ON toggle showing the off track /
+   black knob in dark mode — the reported "switch colour wrong"). */
+body[data-ds-dark-theme] [role='switch'][class*='_switch'][aria-checked='true'] {
+  background-color: var(--winui-accent-fill);
+  border-color: transparent;
+}
+
+body[data-ds-dark-theme] [role='switch'][class*='_switch'][aria-checked='true'] [class*='_thumb'] {
+  background-color: var(--dsw-alias-label-primary-foreground);
+}
+
+/* TextBox / TextArea — the accent is the *bottom stop of the 1px elevation
+   gradient*, not a 2px underline; the focused fill lifts to
+   ControlFillColorInputActive. The base, focus and dark-focus rules share ONE
+   selector set so a div-type input (`_input`) or a plaintext-only editable gets
+   the same focus treatment as a native textarea. */
+input:not([type='checkbox']):not([type='radio']):not([type='range']),
+textarea,
+[class*='_input']:not([class*='_inputTrigger']),
+[contenteditable]:not([contenteditable='false']) {
+  border-radius: 4px;
+  transition:
+    background-color var(--ds-transition-duration-fast) var(--ds-ease-in-out),
+    border-color var(--ds-transition-duration-fast) var(--ds-ease-in-out);
+}
+
+input:not([type='checkbox']):not([type='radio']):not([type='range']):focus,
+textarea:focus,
+[class*='_input']:not([class*='_inputTrigger']):focus,
+[contenteditable]:not([contenteditable='false']):focus {
+  border-color: var(--winui-accent-fill);
+  background-color: var(--dsw-alias-bg-layer-1);
+  outline: none;
+}
+
+body[data-ds-dark-theme] input:not([type='checkbox']):not([type='radio']):not([type='range']):focus,
+body[data-ds-dark-theme] textarea:focus,
+body[data-ds-dark-theme] [class*='_input']:not([class*='_inputTrigger']):focus,
+body[data-ds-dark-theme] [contenteditable]:not([contenteditable='false']):focus {
+  background-color: rgba(30, 30, 30, 0.70);
+}
+
+/* CheckBox / RadioButton — native inputs keep the UA glyph but take the accent
+   and a Fluent corner; the 3px radius only means something on the checkbox (the
+   UA draws the radio round). Custom [role] versions get the full 20×20 box /
+   ellipse with the strong stroke and accent-when-checked, per
+   CheckBox_themeresources / RadioButton_themeresources (see docs/official-controls.md). */
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--winui-accent-fill);
+  width: 20px;
+  height: 20px;
+}
+
+input[type='checkbox'] {
+  border-radius: 4px;   /* ControlCornerRadius */
+}
+
+/* Custom [role='checkbox'] / [role='radio'] are deliberately NOT force-sized.
+   The host puts these roles on FULL-SIZE interactive containers (the question
+   card's option rows, picker options), not on 20×20 glyphs. Forcing
+   width/height/background on the bare role collapsed those containers to a
+   20px pill and wrapped their label text vertically (regression, 2026-11-22).
+   Native input[type=checkbox]/[type=radio] above are real glyphs and safe to
+   size; role-based glyphs keep the host's own geometry. */
+
+/* Slider — native range and custom [role='slider']. Fluent: 4dp track
+   (SliderTrackThemeHeight), 22dp visible thumb disc (18dp resource + negative
+   margin) with a 12dp accent inner dot, 32dp cross-axis height. The filled
+   portion uses accent-color where the UA supports it; the track/thumb shapes
+   below are the Fluent chrome. */
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 32px;                 /* SliderHorizontalHeight */
+  background: transparent;
+  accent-color: var(--winui-accent-fill);
+  cursor: pointer;
+}
+
+input[type='range']::-webkit-slider-runnable-track {
+  height: 4px;                  /* SliderTrackThemeHeight */
+  border-radius: 2px;
+  /* accent up to the value, strong-fill beyond. The value arrives as
+     --winui-slider-val (set inline by the settings sliders); 0% when absent. */
+  background: linear-gradient(to right,
+    var(--winui-accent-fill) 0 var(--winui-slider-val, 0%),
+    var(--winui-control-strong-fill) var(--winui-slider-val, 0%));
+}
+
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -9px;             /* centre the 22px disc on the 4px track */
+  border-radius: 50%;
+  border: 1px solid var(--winui-control-stroke);
+  /* outer ControlSolidFillColorDefault disc + 12dp accent inner dot */
+  background:
+    radial-gradient(circle at center, var(--winui-accent-fill) 0 6px, var(--winui-control-solid-fill) 6px);
+  box-shadow: 0 0 0 0 transparent;
+  transition: background var(--ds-transition-duration-fast) var(--ds-ease-in-out);
+}
+
+input[type='range']::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--winui-control-strong-fill);
+}
+
+input[type='range']::-moz-range-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--winui-accent-fill);
+}
+
+input[type='range']::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--winui-control-stroke);
+  background:
+    radial-gradient(circle at center, var(--winui-accent-fill) 0 6px, var(--winui-control-solid-fill) 6px);
+}
+
+/* Custom slider: style the rail / fill / thumb by stable substring hooks. */
+[role='slider'] [class*='_track'],
+[role='slider'] [class*='_rail'] {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--winui-control-strong-fill);
+}
+
+[role='slider'] [class*='_fill'],
+[role='slider'] [class*='_progress'] {
+  background: var(--winui-accent-fill);
+}
+
+[role='slider'] [class*='_thumb'] {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--winui-control-stroke);
+  background:
+    radial-gradient(circle at center, var(--winui-accent-fill) 0 6px, var(--winui-control-solid-fill) 6px);
+}
+
+/* NumberBox — tabular figures so digits align; keep the spinner but tint it. */
+input[type='number'] {
+  font-variant-numeric: tabular-nums;
+}
+
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  opacity: 1;
+  accent-color: var(--winui-accent-fill);
+}
+
+/* DatePicker / time family — inherit the TextBox chrome; tint the calendar
+   indicator so it reads as part of the accent system rather than UA grey. */
+input[type='date'],
+input[type='time'],
+input[type='datetime-local'],
+input[type='month'],
+input[type='week'] {
+  font-variant-numeric: tabular-nums;
+}
+
+input[type='date']::-webkit-calendar-picker-indicator,
+input[type='time']::-webkit-calendar-picker-indicator,
+input[type='datetime-local']::-webkit-calendar-picker-indicator,
+input[type='month']::-webkit-calendar-picker-indicator,
+input[type='week']::-webkit-calendar-picker-indicator {
+  accent-color: var(--winui-accent-fill);
+  cursor: pointer;
+}
+
+/* Composer card — the send box. WinUI puts a text surface on the content layer
+   above Mica; here it floats over the conversation, so it gets Fluent's
+   *in-app Acrylic*: a translucent layer fill plus a real Gaussian blur of what
+   is behind it. Measured on the live app: the shipped surface was
+   `background: rgba(255,255,255,0.06)` with `backdrop-filter: none` — a tint
+   with nothing frosted, which is what "semi-transparent mask" means.
+   The element is `QV5bUW_card`, so the class is a CSS-module hash; the stable
+   hook is that it is the card containing the textarea. */
+/* The host's sticky composerSeat paints a solid linear-gradient behind the
+   composer AND sets `will-change: transform`. In Chromium 152, a transparent
+   `will-change: transform` sticky layer wrapping an isolated `backdrop-filter`
+   card (`QV5bUW_card::before`) clears its own backing texture to opaque #fff
+   in light mode, producing a sharp #f3f3f3 -> #ffffff seam across the whole
+   column at the composer's top edge (measured at y=1928 / css 1071px).
+   Dropping `will-change` and clearing every wrapper inside the seat removes
+   both the white compositing band and the host gradient cutoff. */
+[class*='_composerSeat'],
+[data-composer-seat] {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  will-change: auto !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  transform: none !important;
+}
+
+/* The sticky seat can be promoted again by a host ancestor even after its own
+   `will-change` is cleared. Neutralize every compositing hint inside the seat;
+   the card's ::before remains the only intentional Acrylic layer. */
+[class*='_composerSeat'] *,
+[data-composer-seat] * {
+  will-change: auto !important;
+}
+
+[class*='_composerSeat']::before,
+[class*='_composerSeat']::after,
+[data-composer-seat]::before,
+[data-composer-seat]::after {
+  content: none !important;
+  background: transparent !important;
+  background-image: none !important;
+}
+
+[class*='_composerStack'],
+[data-composer-seat] [class*='_root'] {
+  background: transparent !important;
+  background-image: none !important;
+}
+
+[class*='_card']:has(textarea),
+[class*='_card']:has(> [contenteditable]),
+[class*='_card']:has([contenteditable]) {
+  position: relative;
+  /* Frost lives on ::before, NOT on the card: a backdrop-filter on the card
+     would make it a backdrop root, and the "/" palette (a DOM descendant
+     positioned above the card) would then sample nothing and render fully
+     transparent (measured: palette bf=blur yet background showed sharp). */
+  isolation: isolate;
+  border-radius: 8px;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow:
+    0 0 0 1px var(--dsw-alias-border-l2),
+    0 2px 4px rgba(0, 0, 0, 0.04);
+}
+
+[class*='_card']:has(textarea)::before,
+[class*='_card']:has(> [contenteditable])::before,
+[class*='_card']:has([contenteditable])::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--winui-acrylic-base) var(--winui-alpha-dialog), transparent);
+  -webkit-backdrop-filter: var(--winui-blur-dialog);
+  backdrop-filter: var(--winui-blur-dialog);
+}
+
+/* The input row itself must stay transparent: any fill here paints a band
+   across the card (the pale strip in light mode, the dark focused band in dark
+   mode). !important so it outranks every generic input/textarea :focus fill,
+   keeping the composer a single uniform acrylic surface. */
+[class*='_card'] [class*='_input'],
+[class*='_card'] [class*='_input']:focus,
+[class*='_card'] [class*='_scroll'],
+[class*='_card'] [class*='_grow'],
+[class*='_card'] textarea,
+[class*='_card'] textarea:focus,
+[class*='_card'] [contenteditable],
+[class*='_card'] [contenteditable]:focus {
+  background: transparent !important;
+}
+
+/* Focused: WinUI raises the input to ControlFillColorInputActive and keeps the
+   accent to the bottom stop of the elevation border. The composer's editable is
+   a contenteditable div, not a textarea, so both focus forms are matched. */
+[class*='_card']:has(textarea:focus),
+[class*='_card']:has([contenteditable]:not([contenteditable='false']):focus) {
+  box-shadow:
+    0 0 0 1px var(--dsw-alias-border-l3),
+    0 2px 4px rgba(0, 0, 0, 0.06);
+}
+
+/* ---------------------------------------------------------------------------
+ * 8b. Composer stack — the 任务 panel, the 目标 bar, the queue dock and the
+ *     composer card are ONE material.
+ *
+ *     Measured on the live app (dark, 2026-11-28), sampling the modal colour of
+ *     each surface with the Mica behind it:
+ *
+ *       任务 panel      rgb(32,32,32)   — byte-identical to the Mica: NO tint
+ *       目标 bar        rgb(42,42,42)   — the HOST's `--dsw-specific-menu`
+ *       composer card  rgb(40,40,40)   — the skin's composer family
+ *
+ *     Two causes:
+ *       1. The skin's own `[data-composer-seat] [class*='_root']` transparent
+ *          rule matched TodoPanel's class (`hx7X5G_root` ends in `_root`) and
+ *          stripped its tint. Its blur survived, but the Mica behind the stack
+ *          is a uniform field, so blurring it changed nothing — the panel read
+ *          as "no acrylic at all".
+ *       2. The 目标 bar and the queue dock paint the HOST's
+ *          `--dsw-specific-menu` tint on their ::before layer, bypassing the
+ *          skin's Acrylic variables entirely. The opacity slider never reached
+ *          them, so they could not match the composer.
+ *
+ *     All four now read the composer family (`--winui-alpha-dialog` /
+ *     `--winui-blur-dialog`) — the knob the settings page labels "输入区". One
+ *     stack, one material, one slider.
+ *
+ *     The frost lives on a ::before layer with `isolation: isolate` on the
+ *     host element, for the reason documented on the composer card above: a
+ *     backdrop-filter on the element itself makes it a backdrop root. The
+ *     host's element-level blur is cleared so the stack never double-blurs.
+ * ------------------------------------------------------------------------ */
+
+/* 任务 panel — the host paints its material straight on the element. */
+[data-testid='todo-panel'] {
+  position: relative;
+  isolation: isolate;
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+[data-testid='todo-panel']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--winui-acrylic-base) var(--winui-alpha-dialog), transparent);
+  -webkit-backdrop-filter: var(--winui-blur-dialog);
+  backdrop-filter: var(--winui-blur-dialog);
+}
+
+/* 目标 bar — the host frosts on ::before, so only the material is replaced. */
+[data-goal-bar] > [class*='_bar']::before {
+  background: color-mix(in srgb, var(--winui-acrylic-base) var(--winui-alpha-dialog), transparent);
+  -webkit-backdrop-filter: var(--winui-blur-dialog);
+  backdrop-filter: var(--winui-blur-dialog);
+}
+
+/* The queue dock — same host recipe, same replacement. */
+[data-queue-dock] > [class*='_panel']::before {
+  background: color-mix(in srgb, var(--winui-acrylic-base) var(--winui-alpha-dialog), transparent);
+  -webkit-backdrop-filter: var(--winui-blur-dialog);
+  backdrop-filter: var(--winui-blur-dialog);
+}
+
+/* Hover preview card — the workspace-row hovercard (`dsh-client-ui-primitives`
+   HoverCard). The host paints it with a SOLID `--dsw-alias-hovercard-bg`
+   (#1f1f1f light / #2c2c2c dark) and no blur, so it read as an opaque slab
+   against every Acrylic surface around it (user: "悬浮框也需要改成毛玻璃").
+
+   The hook is the ONLY attribute the component writes unconditionally:
+   every card div carries inline `--dsh-hover-preview-fade` (the preview fade
+   duration). Verified in the shipped bundle: that custom property appears
+   exactly once in the whole build, on the card's style object, and it is set
+   for both variants.
+
+   Two hooks that look plausible and DO NOT work — do not reintroduce them:
+     - `[data-hovercard-bridge] + div`: the bridge span only renders when
+       `pos.bridge !== void 0`, i.e. only for `variant === 'preview'`; the
+       compact workspace card positions with `setPos({left: r.right + 8, top})`
+       and never sets `bridge`, so the selector matches nothing.
+     - `[class*='_media'][style*='position: fixed']`: `position: fixed` comes
+       from the `.card` rule, not from the style attribute.
+
+   Material lives on ::before so the card never becomes a backdrop root (the
+   host fades it in via @starting-style and paints a copy-feedback layer inside). */
+/* The host's .card is `position: fixed` — a fixed element already forms its
+   own stacking context, so the ::before with z-index:-1 stays behind the
+   card's content but above whatever the card itself paints. DO NOT set
+   `position: relative` here: that REPLACES the host's `position: fixed`,
+   which un-fixes the card, drops it into the document flow with the inline
+   left/top as flow offsets, and the card vanishes off-screen (the
+   "悬停菜单显示不出来" regression, 2026-11-28). */
+[style*='--dsh-hover-preview-fade'] {
+  isolation: isolate;
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+[style*='--dsh-hover-preview-fade']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--winui-acrylic-base) var(--winui-alpha-menu), transparent);
+  -webkit-backdrop-filter: var(--winui-blur-menu);
+  backdrop-filter: var(--winui-blur-menu);
+}
+
+/* The COMPACT card (no `_preview` class) is the sidebar session hovercard: its
+   labels are white in BOTH palettes (host: "dark surface in both themes"), so
+   its frost must stay dark in both too. Without this, light mode composites
+   white text over the light acrylic base — the 2026-12-04 white-on-white
+   report. The preview variant keeps the theme base because its labels read
+   --dsw-alias-label-primary and follow the theme. */
+[style*='--dsh-hover-preview-fade']:not([class*='_preview'])::before {
+  background: color-mix(in srgb, var(--winui-hovercard-base) var(--winui-alpha-menu), transparent);
+}
+
+/* The copy feedback overlay rides inside the card and must not double-frost. */
+[style*='--dsh-hover-preview-fade'] [class*='_feedback'] {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Menus — 8px OverlayCornerRadius, 32px rows, 1px flyout stroke. */
+[class*='_list_'] [class*='_item_'],
+[class*='_menuRow'],
+[role='menuitem'] {
+  border-radius: 4px;
+  min-height: 32px;
+  font-size: 14px;
+  line-height: 20px;
+  transition: background-color var(--ds-transition-duration-fast) var(--ds-ease-in-out);
+}
+
+/* Popover / menu rows intentionally carry NO skin-drawn selection indicator.
+   The user asked to remove the small blue bar from menus (it sat too close to
+   the label and had no travel animation, unlike the sidebar NavigationView
+   bar). Selection inside a popover is left to the host's own row highlight
+   (`_selected` background / aria-selected), which is the Fluent MenuFlyout
+   behaviour. The travelling 3×16 indicator remains ONLY on the sidebar
+   workspace tree and the settings rail (src/selection-bar.js). */
+
+/* Tooltip — WinUI ToolTipTheme: 4px radius (Fluent's one documented exception),
+   padding 6px 9px, 12px/16px text, max-width 320.
+
+   Scoped to the *tooltip* bubble only. `_bubble_` is shared by two unrelated
+   modules in the shipped CSS: the message bubble (`padding:10px 16px` and
+   `font-size: var(--dsh-content-font-size, 14px)`) and the tooltip
+   (`position:fixed`, `padding:3px 7px`, 13px). A bare `[class*='_bubble']`
+   match hits both, which shrank the user's own message text. `[role='tooltip']`
+   is the stable hook; the fixed-position / data-side / data-portal forms cover
+   bubbles that carry no role. `_userMessage` does not exist in this build. */
+[role='tooltip'],
+[class*='_bubble'][style*='position: fixed'],
+[class*='_bubble'][data-side],
+[class*='_bubble'][data-portal] {
+  border-radius: 4px;
+  padding: 6px 9px;
+  font-size: 12px;
+  line-height: 16px;
+  max-width: 320px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14);
+}
+
+/* Scrollbars: the WinUI pill (4px visible inside a 10px track). */
+::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background-clip: content-box;
+}
+
+/* Popover scrollbars.
+   Contract measured by the host itself (ui-theme styles/scrollbar.css): in
+   Chromium, `::-webkit-scrollbar*` rules are DROPPED as soon as a non-`auto`
+   `scrollbar-width`/`scrollbar-color` is set — and the engine then paints its
+   own persistent standard bar from `scrollbar-color`. So the reliable way to
+   get an always-visible bar is the STANDARD pair; the WebKit rules stay only as
+   a safety net for engines that honour them instead. Getting this backwards is
+   what made the model list lose its bar twice. */
+[role='menu'],
+[class*='_surface'],
+[role='listbox'],
+[role='dialog'],
+[class*='_scrollable'] {
+  scrollbar-width: thin;
+  scrollbar-color: var(--dsh-scrollbar-thumb) transparent;
+}
+
+[role='menu'] ::-webkit-scrollbar,
+[class*='_surface'] ::-webkit-scrollbar,
+[role='listbox'] ::-webkit-scrollbar,
+[role='dialog'] ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+[role='menu'] ::-webkit-scrollbar-thumb,
+[class*='_surface'] ::-webkit-scrollbar-thumb,
+[role='listbox'] ::-webkit-scrollbar-thumb,
+[role='dialog'] ::-webkit-scrollbar-thumb {
+  background: var(--dsh-scrollbar-thumb);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+  min-height: 24px;
+}
+
+[role='menu'] ::-webkit-scrollbar-thumb:hover,
+[class*='_surface'] ::-webkit-scrollbar-thumb:hover,
+[role='listbox'] ::-webkit-scrollbar-thumb:hover,
+[role='dialog'] ::-webkit-scrollbar-thumb:hover {
+  background: var(--dsh-scrollbar-thumb-hover);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+[role='menu'] ::-webkit-scrollbar-track,
+[class*='_surface'] ::-webkit-scrollbar-track,
+[role='listbox'] ::-webkit-scrollbar-track,
+[role='dialog'] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* The popover search field is owned by src/popover-search.js: the host's own
+   row is hidden inline and replaced by a skin bar, so no stylesheet rules live
+   here any more. */
+
+
+/* ---------------------------------------------------------------------------
+ * 9c. Narrow viewports — keep Acrylic composited without changing the shared
+ *     Gaussian blur. Every translucent surface uses the same 30px / 125%
+ *     material; only the frost layer gets a transform promotion here.
+ * ------------------------------------------------------------------------ */
+@media (pointer: coarse), (max-width: 900px) {
+  [class*='_sidebarCol']::before,
+  [class*='_card']::before,
+  [role='menu']::before,
+  [class*='_surface'][class*='_menu']::before,
+  [class*='_surface'][class*='_list_']::before,
+  [class*='_0yahUa_menu']::before,
+  [data-shortcut-modal='settings']::before,
+  [role='dialog']::before,
+  [data-slot='conversation.header'] > * {
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * 8b. Settings / plugins pages — flatten the host's opaque colour bands.
+ *    Measured live (light): page base #f3f3f3, page tab strip #f9f9f9, market
+ *    choice cards #ffffff. Three flat greys read as hard colour seams and the
+ *    white cards as an extra opaque layer. Make the tab strip transparent and
+ *    the choice cards a translucent Fluent layer so the page reads as one
+ *    frosted sheet consistent with the menus.
+ * ------------------------------------------------------------------------ */
+[data-slot='main'] [class*='_pageTabList'],
+[data-slot='main'] [class*='_tabs_'] {
+  background: transparent;
+}
+
+.dshDesktopSettingsChoice,
+[data-slot='main'] [class*='_choice'] {
+  background: color-mix(in srgb, var(--winui-acrylic-base) var(--winui-alpha-menu), transparent);
+  -webkit-backdrop-filter: var(--winui-blur-menu);
+  backdrop-filter: var(--winui-blur-menu);
+  border-radius: 8px;
+}
+
+/* Context-compaction indicator. The host renders it as a transparent
+   full-width button with a 4px radius; the user asked for the same acrylic
+   language as the composer and a more deliberate rounded shape. Scope it to
+   the COLLAPSED row so expanding the summary keeps the host's sticky header. */
+[class*='_compactionRow']:not(:has([class*='_compactionBody'])) {
+  padding: 4px 0;
+}
+
+[class*='_compactionRow']:not(:has([class*='_compactionBody'])) [class*='_compactionButton'] {
+  box-sizing: border-box;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  color: var(--dsw-alias-label-secondary);
+  background: color-mix(in srgb, var(--winui-acrylic-base) var(--winui-alpha-select), transparent);
+  -webkit-backdrop-filter: var(--winui-blur-select);
+  backdrop-filter: var(--winui-blur-select);
+  transition:
+    background-color var(--ds-transition-duration-fast) var(--ds-ease-in-out),
+    color var(--ds-transition-duration-fast) var(--ds-ease-in-out);
+}
+
+@media (hover: hover) {
+  [class*='_compactionRow']:not(:has([class*='_compactionBody'])) [class*='_compactionButton']:hover {
+    color: var(--dsw-alias-label-primary);
+    box-shadow: inset 0 0 0 999px var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * 9. Focus — WinUI's two-ring visual: 2px outer in the text colour and 1px
+ *    inner in the inverse, drawn *outside* the control.
+ * ------------------------------------------------------------------------ */
+:focus-visible {
+  outline: 2px solid var(--dsw-focus-ring-color);
+  outline-offset: 1px;
+}
+
+body[data-ds-dark-theme] :focus-visible {
+  outline-color: #ffffff;
+}
+
+/* ---------------------------------------------------------------------------
+ * 9b. Optional real-Mica base (extra feature; default OFF, patch-gated).
+ * Only matches when the user opted in via the settings toggle AND (for the
+ * wallpaper to actually show) applied the optional shell patch. With the
+ * attribute absent nothing here matches, so the fallback Mica is untouched and
+ * the plugin never depends on the patch.
+ * ------------------------------------------------------------------------ */
+/* Renderer-level Mica: an opaque html root is required for Chromium to sample
+   text-only backdrop tiles reliably. The neutral canvas is the spec's
+   SolidBackgroundFillColorBase (also the inactive-window state); the active
+   tint is painted by src/mica.js on html::before. */
+html[data-winui3-mica] {
+  background: #f3f3f3 !important;
+}
+
+html[data-winui3-mica]:has(body[data-ds-dark-theme]) {
+  background: #202020 !important;
+}
+
+html[data-winui3-mica] body {
+  background: transparent !important;
+}
+
+/* DWM Mica: the shell paints the desktop wallpaper behind the window, so the
+   page must paint NOTHING over it. This rule comes after the neutral canvas
+   above and wins the !important tie; src/mica.js also suppresses the tint.
+   Only reachable with the optional shell patch installed. */
+html[data-winui3-dwm-mica],
+html[data-winui3-dwm-mica]:has(body[data-ds-dark-theme]) {
+  background: transparent !important;
+}
+
+/* Mica degrades to its solid fallback whenever the OS would: transparency
+   off, reduced transparency, forced colours. The wallpaper wash must die too. */
+html[data-winui3-opaque][data-winui3-mica]::before,
+html[data-winui3-mica][data-winui3-opaque]::before {
+  content: none !important;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html[data-winui3-mica]::before { content: none !important; }
+}
+
+@media (forced-colors: active) {
+  html[data-winui3-mica]::before { content: none !important; }
+}
+
+html[data-winui3-mica] body {
+  --winui-mica-surface: transparent;
+}
+
+/* The frame is transparent, but its center column and nested conversation
+   shells still paint the host's solid base colour. Clear the whole column
+   chain explicitly; otherwise real Mica is hidden even though html/body are
+   transparent and a hard bottom band remains above the composer. */
+html[data-winui3-mica] [class*='_frame'],
+html[data-winui3-mica] [class*='_centerCol'],
+html[data-winui3-mica] [class*='_bottomRow'],
+html[data-winui3-mica] [data-slot='main'] > *,
+html[data-winui3-mica] [class*='_conversationRoot'],
+html[data-winui3-mica] [class*='_root']:has(> [data-slot='conversation.header']),
+html[data-winui3-mica] [class*='_root_']:has(> [data-slot='conversation.header']),
+/* The conversation root paints `--dsw-alias-bg-base` (ConversationRoot.module.css
+   `.root`). Its header is not always a DIRECT child, so the `>` forms above miss
+   it and the Mica shows only while the skeleton is mounted (2026-12-13). */
+html[data-winui3-mica] [class*='_root']:has([data-slot='conversation.header']),
+/* Structural hook, immune to hashed class churn: every shell between <body> and
+   the conversation's scroll container is a layout box, never a content surface,
+   so clearing all of them is safe and catches whatever wrapper the host adds. */
+html[data-winui3-mica] body *:has([data-conversation-scroll]),
+html[data-winui3-mica] [data-conversation-scroll],
+html[data-winui3-mica] [class*='_scrollBody'],
+html[data-winui3-mica] [class*='_viewArea'],
+html[data-winui3-mica] [data-slot='main'] [class*='_body'],
+html[data-winui3-mica] [class*='_composerStack'],
+html[data-winui3-mica] [class*='_composerSeat'],
+html[data-winui3-mica] [data-composer-seat] {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* Mica belongs to the window backdrop, but Fluent controls still carry their
+   own Acrylic tint. Only the column shells above are clear; header/composer keep
+   tint + blur so the material reads as a control instead of a flat surface. */
+html[data-winui3-mica] [data-slot='conversation.header'] > * {
+  background: color-mix(in srgb, var(--winui-acrylic-base) var(--winui-alpha-menu), transparent) !important;
+  -webkit-backdrop-filter: var(--winui-blur-menu) !important;
+  backdrop-filter: var(--winui-blur-menu) !important;
+}
+
+/* Keep the composer card as one Acrylic surface; do not let a host card fill
+   reintroduce the #ffffff compositing band at the bottom. */
+html[data-winui3-mica] [class*='_card']:has(textarea),
+html[data-winui3-mica] [class*='_card']:has([contenteditable]) {
+  background: transparent !important;
+  background-image: none !important;
+  will-change: auto !important;
+}
+
+html[data-winui3-mica] [class*='_card']:has(textarea)::before,
+html[data-winui3-mica] [class*='_card']:has([contenteditable])::before {
+  background: color-mix(in srgb, var(--winui-acrylic-base) var(--winui-alpha-dialog), transparent) !important;
+  -webkit-backdrop-filter: var(--winui-blur-dialog) !important;
+  backdrop-filter: var(--winui-blur-dialog) !important;
+}
+
+/* ---------------------------------------------------------------------------
+ * 10. Fallbacks — the documented degradations, not decorative extras
+ * ------------------------------------------------------------------------ */
+
+/* Transparency off / battery saver: Acrylic and Mica fall back to their
+   documented solids. client.mjs sets this attribute from the registry.
+
+   The blur is killed at the SOURCE — every acrylic surface reads
+   `--winui-acrylic-blur`, so overriding that one variable on `body` defrosts
+   ALL of them (sidebar, settings, menus, listboxes, composer) without having to
+   keep a selector list in sync with every surface rule. `html[…] body` outranks
+   the palette's `body` block; the alpha vars are forced opaque the same way so
+   the tint becomes a solid fill rather than a translucent veil. */
+/* DWM Mica shares this contract: the window paints the wallpaper outside the
+   page, so `backdrop-filter` has nothing to sample and a translucent Acrylic
+   collapses into a faint wash. Falling back to the native opaque surfaces (the
+   same treatment as OS transparency-off) keeps the UI legible; the wallpaper
+   still shows where no surface paints. */
+html[data-winui3-opaque] body,
+html[data-winui3-dwm-mica] body {
+  --winui-acrylic-blur: none;
+  /* `!important` because the opacity sliders publish these as INLINE custom
+     properties on <body>; an inline declaration outranks any selector, and a
+     saved 56% would keep the DWM fallback translucent. */
+  --winui-alpha-sidebar: 100% !important;
+  --winui-alpha-menu: 100% !important;
+  --winui-alpha-select: 100% !important;
+  --winui-alpha-dialog: 100% !important;
+}
+
+html[data-winui3-opaque] [data-slot='sidebar'] > *,
+html[data-winui3-opaque] [class*='_sidebarCol']::before,
+html[data-winui3-opaque] [data-slot='conversation.header'] > *,
+html[data-winui3-opaque] [data-shortcut-modal='settings'],
+html[data-winui3-opaque] [role='menu'],
+html[data-winui3-opaque] [role='listbox'],
+html[data-winui3-opaque] [class*='_material'],
+html[data-winui3-opaque] [class*='_menuSurface'],
+html[data-winui3-opaque] [class*='_card']:has(textarea),
+html[data-winui3-opaque] [class*='_card']:has([contenteditable]),
+html[data-winui3-dwm-mica] [data-slot='sidebar'] > *,
+html[data-winui3-dwm-mica] [class*='_sidebarCol']::before,
+html[data-winui3-dwm-mica] [data-slot='conversation.header'] > *,
+html[data-winui3-dwm-mica] [data-shortcut-modal='settings'],
+html[data-winui3-dwm-mica] [role='menu'],
+html[data-winui3-dwm-mica] [role='listbox'],
+html[data-winui3-dwm-mica] [class*='_material'],
+html[data-winui3-dwm-mica] [class*='_menuSurface'],
+html[data-winui3-dwm-mica] [class*='_card']:has(textarea),
+html[data-winui3-dwm-mica] [class*='_card']:has([contenteditable]) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--winui-mica-tint);
+}
+
+html[data-winui3-opaque] [class*='_material'],
+html[data-winui3-opaque] [class*='_menuSurface'],
+html[data-winui3-dwm-mica] [class*='_material'],
+html[data-winui3-dwm-mica] [class*='_menuSurface'] {
+  background: var(--dsw-alias-bg-layer-2);
+}
+
+/* The OS "Reduce transparency" preference is the same contract: defrost every
+   surface through the shared blur variable. */
+@media (prefers-reduced-transparency: reduce) {
+  body {
+    --winui-acrylic-blur: none;
+  }
+
+  [data-slot='sidebar'] > *,
+  [class*='_sidebarCol'],
+  [data-shortcut-modal='settings'],
+  [role='menu'],
+  [role='listbox'],
+  [class*='_material'],
+  [class*='_menuSurface'],
+  [class*='_card']:has(textarea),
+  [class*='_card']:has([contenteditable]) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Reduced motion: no travel, no state easing (WinUI disables both too). */
+@media (prefers-reduced-motion: reduce) {
+  .winui3-indicator {
+    transition: none !important;
+  }
+
+  nav [class*='_navCell'],
+  [data-slot='sidebar.workspaces'] [class*='_sessionRow'],
+  [class*='_button'],
+  [role='switch'][class*='_switch'],
+  [role='switch'][class*='_switch'] [class*='_thumb'] {
+    transition: none !important;
+  }
+}
+
+/* High contrast is OS-owned; hand the surfaces back rather than fight it. */
+@media (forced-colors: active) {
+  body,
+  body[data-ds-dark-theme] {
+    --dsw-alias-bg-base: Canvas;
+    --dsw-alias-bg-layer-1: Canvas;
+    --dsw-alias-bg-layer-2: Canvas;
+    --dsw-alias-bg-overlay: Canvas;
+    --dsw-alias-label-primary: CanvasText;
+    --dsw-alias-label-secondary: CanvasText;
+    --dsw-alias-label-tertiary: CanvasText;
+    --dsw-alias-border-l1: CanvasText;
+    --dsw-alias-border-l2: CanvasText;
+    --dsw-alias-border-l3: CanvasText;
+    --dsw-alias-border-l4: CanvasText;
+    --winui-nav-indicator: Highlight;
+    --winui-accent-fill: Highlight;
+    --winui-acrylic-blur: none;
+    --winui-control-strong-fill: ButtonText;
+    --winui-control-solid-fill: ButtonFace;
+    --winui-control-alt-fill: Canvas;
+    --winui-control-stroke: ButtonText;
+  }
+
+  [data-slot='sidebar'] > *,
+  [data-shortcut-modal='settings'],
+  [role='menu'],
+  [role='listbox'],
+  [class*='_material'],
+  [class*='_card']:has(textarea),
+  [class*='_card']:has([contenteditable]) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: Canvas;
+  }
+}

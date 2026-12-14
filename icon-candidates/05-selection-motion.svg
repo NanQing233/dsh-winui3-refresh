@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Selection bar in motion">
+  <title>Selection bar in motion</title>
+  <defs>
+    <linearGradient id="tile05" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2B2B2B"/>
+      <stop offset="1" stop-color="#171717"/>
+    </linearGradient>
+    <linearGradient id="accent05" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6AD1FF"/>
+      <stop offset="1" stop-color="#0078D4"/>
+    </linearGradient>
+  </defs>
+  <rect x="24" y="24" width="208" height="208" rx="20" fill="url(#tile05)" stroke="#FFFFFF" stroke-opacity=".16" stroke-width="2"/>
+  <!-- rows -->
+  <rect x="58" y="62" width="140" height="20" rx="6" fill="#FFFFFF" opacity=".14"/>
+  <rect x="58" y="98" width="140" height="20" rx="6" fill="#FFFFFF" opacity=".22"/>
+  <rect x="58" y="134" width="140" height="20" rx="6" fill="#FFFFFF" opacity=".14"/>
+  <rect x="58" y="170" width="140" height="20" rx="6" fill="#FFFFFF" opacity=".14"/>
+  <!-- motion trail: the bar travelling up to the second row -->
+  <rect x="38" y="174" width="15" height="34" rx="7.5" fill="url(#accent05)" opacity=".25"/>
+  <rect x="38" y="146" width="15" height="34" rx="7.5" fill="url(#accent05)" opacity=".5"/>
+  <rect x="37" y="98" width="17" height="54" rx="8.5" fill="url(#accent05)"/>
+  <rect x="37" y="98" width="17" height="54" rx="8.5" fill="none" stroke="#FFFFFF" stroke-opacity=".4" stroke-width="2"/>
+  <circle cx="45" cy="84" r="6" fill="#6AD1FF"/>
+</svg>

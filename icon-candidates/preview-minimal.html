@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#2b2b2b;color:#eee;font-family:"Segoe UI",system-ui,sans-serif;padding:28px}
+h1{font-size:20px;font-weight:600;margin:0 0 4px}
+p{color:#aaa;margin:0 0 20px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(3,220px);gap:18px}
+.card{background:#3a3a3a;border-radius:12px;padding:14px;text-align:center}
+.card img{width:160px;height:160px;display:block;margin:0 auto 10px}
+.card .name{font-size:14px;font-weight:600}
+.card .desc{font-size:12px;color:#aaa;margin-top:4px;line-height:1.5}
+.smallrow{display:flex;gap:26px;align-items:flex-end;margin-top:26px;flex-wrap:wrap}
+.small{display:flex;flex-direction:column;align-items:center;gap:6px}
+.small span{font-size:11px;color:#aaa}
+</style></head><body>
+<h1>WinUI3 Refresh — 01 的去 chrome 版</h1>
+<p>保留 01 的浅色 Mica 干净感，删掉标题栏圆点、分隔线、文字行和按钮，只留色块、窗格和选择条。</p>
+<div class="grid">
+<div class="card"><img src="01-mica-window.svg"><div class="name">01 原版</div><div class="desc">像控制面板设置窗口</div></div>
+<div class="card"><img src="07-mica-minimal.svg"><div class="name">07 Mica 极简</div><div class="desc">只有大色块 + 选择条 + 内容面</div></div>
+<div class="card"><img src="08-acrylic-light-layers.svg"><div class="name">08 浅色层叠</div><div class="desc">02 的层叠改浅色底，去掉文字行</div></div>
+<div class="card"><img src="09-window-outline.svg"><div class="name">09 窗框描边</div><div class="desc">大窗框 + 两格窗格，最抽象</div></div>
+</div>
+<div class="smallrow" id="smallrow"></div>
+<script>
+const files=["01-mica-window.svg","07-mica-minimal.svg","08-acrylic-light-layers.svg","09-window-outline.svg"];
+const names=["01 原版","07 极简","08 层叠","09 窗框"];
+const row=document.getElementById("smallrow");
+files.forEach((f,i)=>{
+  [32,16].forEach(s=>{
+    const d=document.createElement("div");d.className="small";
+    d.innerHTML=`<img src="${f}" width="${s}" height="${s}"><span>${names[i]} ${s}px</span>`;
+    row.appendChild(d);
+  });
+});
+</script>
+</body></html>

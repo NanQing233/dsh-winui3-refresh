@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Light acrylic layers">
+  <title>Light acrylic layers</title>
+  <defs>
+    <linearGradient id="tile08" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#EAF2FA"/>
+      <stop offset="1" stop-color="#D3E2F0"/>
+    </linearGradient>
+    <linearGradient id="accent08" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6AD1FF"/>
+      <stop offset="1" stop-color="#0078D4"/>
+    </linearGradient>
+    <linearGradient id="glass08" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E4EEF8"/>
+    </linearGradient>
+  </defs>
+  <rect x="24" y="24" width="208" height="208" rx="20" fill="url(#tile08)" stroke="#0F1115" stroke-opacity=".10" stroke-width="2"/>
+  <rect x="66" y="56" width="126" height="118" rx="16" fill="#FFFFFF" opacity=".45" stroke="#0F1115" stroke-opacity=".10" stroke-width="2"/>
+  <rect x="54" y="68" width="126" height="118" rx="16" fill="#FFFFFF" opacity=".65" stroke="#0F1115" stroke-opacity=".12" stroke-width="2"/>
+  <rect x="42" y="80" width="126" height="118" rx="16" fill="url(#glass08)" stroke="#0F1115" stroke-opacity=".14" stroke-width="2"/>
+  <rect x="66" y="112" width="14" height="62" rx="7" fill="url(#accent08)"/>
+  <rect x="98" y="124" width="44" height="34" rx="10" fill="#0078D4" opacity=".14"/>
+</svg>

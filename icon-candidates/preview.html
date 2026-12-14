@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#2b2b2b;color:#eee;font-family:"Segoe UI",system-ui,sans-serif;padding:28px}
+h1{font-size:20px;font-weight:600;margin:0 0 4px}
+p{color:#aaa;margin:0 0 20px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,220px);gap:18px}
+.card{background:#3a3a3a;border-radius:12px;padding:14px;text-align:center}
+.card img{width:160px;height:160px;display:block;margin:0 auto 10px}
+.card .name{font-size:14px;font-weight:600}
+.card .desc{font-size:12px;color:#aaa;margin-top:4px;line-height:1.5}
+.smallrow{display:flex;gap:26px;align-items:flex-end;margin-top:26px;flex-wrap:wrap}
+.small{display:flex;flex-direction:column;align-items:center;gap:6px}
+.small span{font-size:11px;color:#aaa}
+</style></head><body>
+<h1>WinUI3 Refresh — 图标备选</h1>
+<p>第一张是现用图标，其余 6 张是备选。下方是 32px 与 16px 小尺寸检查。</p>
+<div class="grid">
+<div class="card"><img src="../icon.svg"><div class="name">现用 icon.svg</div><div class="desc">窗口 + 侧栏 + 选择条，64 视图</div></div>
+<div class="card"><img src="01-mica-window.svg"><div class="name">01 Mica 窗口</div><div class="desc">浅色 Mica 渐变窗口，标题栏与卡片齐全</div></div>
+<div class="card"><img src="02-acrylic-layers.svg"><div class="name">02 Acrylic 层叠</div><div class="desc">深蓝底 + 三层毛玻璃窗，强调 Acrylic 材质</div></div>
+<div class="card"><img src="03-w3-tile.svg"><div class="name">03 W3 强调色块</div><div class="desc">系统强调色底 + 白色 W 窗框，小尺寸最稳</div></div>
+<div class="card"><img src="04-brush-window.svg"><div class="name">04 画笔 + 窗口</div><div class="desc">直接表达“换肤”，画笔斜置</div></div>
+<div class="card"><img src="05-selection-motion.svg"><div class="name">05 选择条滑行</div><div class="desc">深色底 + 选择条上滑轨迹，最贴本插件招牌动画</div></div>
+<div class="card"><img src="06-fluent-panes.svg"><div class="name">06 Fluent 四格</div><div class="desc">明暗四格窗格，强调主题切换</div></div>
+</div>
+<div class="smallrow" id="smallrow"></div>
+<script>
+const files=["../icon.svg","01-mica-window.svg","02-acrylic-layers.svg","03-w3-tile.svg","04-brush-window.svg","05-selection-motion.svg","06-fluent-panes.svg"];
+const names=["现用","01 窗口","02 层叠","03 W3","04 画笔","05 滑行","06 四格"];
+const row=document.getElementById("smallrow");
+files.forEach((f,i)=>{
+  [32,16].forEach(s=>{
+    const d=document.createElement("div");d.className="small";
+    d.innerHTML=`<img src="${f}" width="${s}" height="${s}"><span>${names[i]} ${s}px</span>`;
+    row.appendChild(d);
+  });
+});
+</script>
+</body></html>

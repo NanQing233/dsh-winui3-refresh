@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#2b2b2b;color:#eee;font-family:"Segoe UI",system-ui,sans-serif;padding:28px}
+h1{font-size:20px;font-weight:600;margin:0 0 4px}
+p{color:#aaa;margin:0 0 20px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,220px);gap:18px}
+.card{background:#3a3a3a;border-radius:12px;padding:14px;text-align:center}
+.card img{width:160px;height:160px;display:block;margin:0 auto 10px}
+.card .name{font-size:14px;font-weight:600}
+.card .desc{font-size:12px;color:#aaa;margin-top:4px;line-height:1.5}
+.smallrow{display:flex;gap:26px;align-items:flex-end;margin-top:26px;flex-wrap:wrap}
+.small{display:flex;flex-direction:column;align-items:center;gap:6px}
+.small span{font-size:11px;color:#aaa}
+</style></head><body>
+<h1>竖条弱化版</h1>
+<p>左边是原来的 07，右边三张把竖条从“主角”降成点缀。</p>
+<div class="grid">
+<div class="card"><img src="07-mica-minimal.svg"><div class="name">07 原版</div><div class="desc">竖条又长又满，最抢眼</div></div>
+<div class="card"><img src="10-mica-soft-bar.svg"><div class="name">10 柔和竖条</div><div class="desc">竖条变细、颜色变淡</div></div>
+<div class="card"><img src="11-mica-two-panes.svg"><div class="name">11 双窗格</div><div class="desc">竖条取消，改成左右两个窗格 + 小圆点</div></div>
+<div class="card"><img src="12-mica-accent-pill.svg"><div class="name">12 小-pill</div><div class="desc">竖条只留一小段，藏在淡背景槽里</div></div>
+</div>
+<div class="smallrow" id="smallrow"></div>
+<script>
+const files=["07-mica-minimal.svg","10-mica-soft-bar.svg","11-mica-two-panes.svg","12-mica-accent-pill.svg"];
+const names=["07 原版","10 柔条","11 窗格","12 pill"];
+const row=document.getElementById("smallrow");
+files.forEach((f,i)=>{
+  [32,16].forEach(s=>{
+    const d=document.createElement("div");d.className="small";
+    d.innerHTML=`<img src="${f}" width="${s}" height="${s}"><span>${names[i]} ${s}px</span>`;
+    row.appendChild(d);
+  });
+});
+</script>
+</body></html>

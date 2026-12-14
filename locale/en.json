@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "WinUI 3 Refresh",
+    "description": "Redraws DSH to the WinUI 3 and Fluent 2 specification; real Mica is available through a dedicated optional extension.",
+    "detail": "docs/DETAIL.md"
+  }
+}
