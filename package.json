@@ -4,6 +4,9 @@
   "description": "按 WinUI 3 与 Fluent 2 规范重绘DSH页面，可通过专用扩展实现 Mica 效果。",
   "type": "module",
   "license": "MPL-2.0",
+  "repository": { "type": "git", "url": "git+https://github.com/NanQing233/dsh-winui3-refresh.git" },
+  "homepage": "https://github.com/NanQing233/dsh-winui3-refresh#readme",
+  "bugs": { "url": "https://github.com/NanQing233/dsh-winui3-refresh/issues" },
   "author": "local",
   "keywords": ["dsh", "dsh-plugin", "deepseek-harness", "winui3", "fluent", "skin", "mica", "acrylic"],
   "exports": {
@@ -18,7 +21,7 @@
     "client.js",
     "cordis.patch.yml",
     "locale/*.json",
-    "docs",
+    "docs/*.md",
     "icon.svg"
   ],
   "peerDependencies": {

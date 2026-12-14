@@ -197,6 +197,11 @@ dsh-winui3-refresh/
 └─ icon.svg            插件图标
 ```
 
+## 致谢
+
+- 设计参照 Microsoft 的 WinUI 3 与 Fluent 2 规范。本项目只按其公开的设计规范重写了外观，没有打包或复制其代码、图标字体或资源。
+- 测试夹具里的宿主 CSS 片段（`docs/fixtures`）来自 DeepSeek Harness，仅用于测试。
+
 ## 许可证
 
 [Mozilla Public License 2.0](LICENSE)

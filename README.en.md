@@ -197,6 +197,11 @@ dsh-winui3-refresh/
 └─ icon.svg            plugin icon
 ```
 
+## Acknowledgements
+
+- Designed after Microsoft's WinUI 3 and Fluent 2 guidance. This project re-implements the look from the public design specification; no Microsoft code, icon font or asset is bundled or copied.
+- The host CSS fragments used as test fixtures (`docs/fixtures`) come from DeepSeek Harness and are only used by the tests.
+
 ## Licence
 
 [Mozilla Public License 2.0](LICENSE)
