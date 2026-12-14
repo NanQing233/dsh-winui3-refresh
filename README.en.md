@@ -4,7 +4,7 @@
 
 Redraws DeepSeek Harness (DSH) with the WinUI 3 and Fluent 2 conventions: a standard Mica canvas, one consistent acrylic material, an accent colour that follows the Windows theme, animated selection indicators, and an optional native DWM Mica extension.
 
-[简体中文](README.md) | English
+<p align="center"><a href="README.md">简体中文</a> | English</p>
 
 ## Features
 

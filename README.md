@@ -4,7 +4,7 @@
 
 按 WinUI 3 与 Fluent 2 规范重绘 DeepSeek Harness 页面：标准 Mica 画布、统一的毛玻璃材质、跟随 Windows 主题色的强调色、选择指示条动画，以及可选的原生 DWM Mica 采样扩展。
 
-简体中文 | [English](README.en.md)
+<p align="center">简体中文 | <a href="README.en.md">English</a></p>
 
 ## 功能
 
