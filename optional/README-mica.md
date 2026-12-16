@@ -50,7 +50,7 @@
 
 插件仓库里提供生成脚本，候选包 `app.asar.new` 放在 DSH 安装目录的 `resources/` 下（与 `app.asar` 同级），并配有一键安装/撤销脚本。**不要删除同目录（`optional/`）下的 `install-mica-patch.ps1` 和 `check-dsh-closed.ps1`，`.cmd` 需要它们。**
 
-> 候选包与哈希是**按当前 DSH 版本**生成的：DSH 每次更新都会换掉 `app.asar`，必须重新 extract → apply → repack 生成候选，并把 `install-mica-patch.ps1` 的 `ExpectedCandidateHash`（及 `mica-patch-core.mjs` 的 `CANDIDATE_SHA256`）改成新哈希，否则安装器会拒绝。当前候选 SHA256 为 `E0A1063D…C8D2DF8A`（378,891,578 B，由 2.0.27-next 生成）。
+> 候选包与哈希是**按当前 DSH 版本**生成的：DSH 每次更新都会换掉 `app.asar`，必须重新 extract → apply → repack 生成候选，并把 `install-mica-patch.ps1` 的 `ExpectedCandidateHash`（及 `mica-patch-core.mjs` 的 `CANDIDATE_SHA256`）改成新哈希，否则安装器会拒绝。当前候选 SHA256 为 `0A00FE11…BBBA4DE9`（380,672,697 B，由 2.0.28-next 生成）。
 
 1. **完全退出 DSH**（应用 → 退出；Windows 在运行时锁着 `app.asar`，无法替换）。
 2. 双击 `optional/install-mica-patch.cmd`。脚本会：

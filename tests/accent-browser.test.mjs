@@ -58,6 +58,7 @@ function fixture() {
 <div role="dialog" aria-modal="true" style="padding:8px"><a class="zz_linkButton zz_primary" id="recharge" href="#">充值</a></div>
 <button type="button" role="switch" class="winui3-toggle" aria-checked="true" aria-label="Mica" id="sw"><span class="winui3-toggle-knob"></span></button>
 <div class="winui3-indicator"></div>
+<div class="zz_toast" role="alert" id="toast">已复制</div>
 <pre id="probe"></pre>
 <script>
   const read = () => ({
@@ -75,6 +76,8 @@ function fixture() {
     switchSize: (() => { const r = document.getElementById('sw').getBoundingClientRect(); return [r.width, r.height] })(),
     switchThumb: (() => { const s = getComputedStyle(document.querySelector('#sw .winui3-toggle-knob')); return [s.width, s.height, s.transform, s.backgroundColor, s.borderRadius] })(),
     switchBrand: getComputedStyle(document.getElementById('sw')).getPropertyValue('--dsw-alias-brand-primary').trim(),
+    toastBg: getComputedStyle(document.getElementById('toast')).backgroundColor,
+    toastBlur: getComputedStyle(document.getElementById('toast')).backdropFilter,
   })
   const before = read()
   const style = document.createElement('style')
@@ -111,6 +114,9 @@ test('Windows ladder recolours the button and indicator live in a real browser',
     assert.equal(rows.after.rechargeText, 'rgb(255, 255, 255)', 'host primary link stays readable after recolour')
     assert.equal(rows.after.indicator, 'rgb(168, 197, 218)', 'indicator recolours without reload')
     const alphaOf = (color) => {
+      // Chromium reports color-mix() output as color(srgb r g b / a).
+      const slash = /\/\s*([0-9.]+)\s*\)/.exec(color)
+      if (slash !== null) return Number(slash[1])
       const match = /rgba?\([^)]*?([0-9.]+)\s*\)/.exec(color)
       return match === null ? null : Number(match[1])
     }
@@ -127,6 +133,11 @@ test('Windows ladder recolours the button and indicator live in a real browser',
     assert.equal(rows.after.switchThumb[0], '12px')
     assert.equal(rows.after.switchThumb[1], '12px')
     assert.notEqual(rows.after.switchThumb[2], 'none', 'the on thumb is translated')
+    // Newer DSH popups (toast/notice) must keep a frosted surface, and one with
+    // a dark base because their labels are white in both palettes.
+    assert.match(rows.after.toastBlur, /blur\(/, `the toast keeps its frost, got ${rows.after.toastBlur}`)
+    assert.ok(!/^rgb\(/.test(rows.after.toastBg) && alphaOf(rows.after.toastBg) > 0.1 && alphaOf(rows.after.toastBg) < 1,
+      `the toast tint is translucent, got ${rows.after.toastBg}`)
     // The 2026-12-12 defect: the knob was a square because the radius lived in
     // the host's own thumb class, which the skin's markup never had.
     assert.match(rows.after.switchThumb[4], /^(999px|50%)$/, `the knob is round, got ${rows.after.switchThumb[4]}`)

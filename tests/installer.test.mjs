@@ -349,7 +349,7 @@ test('command wrapper file remains ASCII with CRLF and no BOM', () => {
 test('candidate pin in the core and installer matches the verified package', () => {
   const core = readFileSync(join(optional, 'mica-patch-core.mjs'), 'utf8')
   const installer = readFileSync(ps1, 'utf8')
-  const hash = 'E0A1063D36A5F875B481B283148D081AD4A74E500B6708C1A4A4EFE8C8D2DF8A'
+  const hash = '0A00FE11B5864C28F37DA13383BEBAE2FD977B638A7FA9121A4B5AC0BBBA4DE9'
   assert.ok(core.includes(hash))
   assert.ok(installer.includes(hash))
   assert.ok(statSync(join(root, 'client.js')).size > 0)

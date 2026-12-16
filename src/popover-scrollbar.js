@@ -64,6 +64,22 @@ function isScrollable(style, clientHeight, scrollHeight) {
 }
 
 /**
+ * Pure predicate: does the native scrollbar already occupy layout space?
+ *
+ * Classic (non-overlay) scrollbars shrink `clientWidth` relative to
+ * `offsetWidth`; overlay bars take none. When the native bar is laid out it is
+ * already visible, so the skin's pill would be a second bar beside it
+ * (2026-12-16: the model picker showed both). Only overlay bars need the pill.
+ * @param offsetWidth - the element's border-box width (undefined when unmeasured).
+ * @param clientWidth - its content width, excluding the scrollbar.
+ * @returns whether a layout scrollbar is present.
+ */
+function hasLayoutScrollbar(offsetWidth, clientWidth) {
+  if (!Number.isFinite(offsetWidth) || !Number.isFinite(clientWidth)) return false
+  return offsetWidth - clientWidth > 2
+}
+
+/**
  * Pure predicate: is the pointer over the bar's own gutter?
  *
  * The native overlay bar does NOT thicken while the pointer roams the list —
@@ -174,6 +190,9 @@ function mountPopoverScrollbar() {
       for (const el of [root, ...root.querySelectorAll('*')]) {
         const own = el.getBoundingClientRect()
         if (own.width < 40 || own.height < 30) continue
+        // A laid-out native bar is already visible: drawing ours beside it
+        // gives two bars (the model picker overlap).
+        if (hasLayoutScrollbar(el.offsetWidth, el.clientWidth)) continue
         if (isScrollable(getComputedStyle(el), el.clientHeight, el.scrollHeight)) found = { el, rect: own }
       }
     }
@@ -258,6 +277,7 @@ export {
   isScrollable,
   isPointerOver,
   isSettingsSurface,
+  hasLayoutScrollbar,
   pillWidth,
   mountPopoverScrollbar,
   sweepPopoverScrollbars,

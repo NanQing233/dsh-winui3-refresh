@@ -25,7 +25,7 @@ export const SYSTEM_PROXY_MARKERS = Object.freeze([
   'windowsMaterial: ["off", "mica", "acrylic", "transparent"],',
 ])
 
-export const CANDIDATE_SHA256 = 'E0A1063D36A5F875B481B283148D081AD4A74E500B6708C1A4A4EFE8C8D2DF8A'
+export const CANDIDATE_SHA256 = '0A00FE11B5864C28F37DA13383BEBAE2FD977B638A7FA9121A4B5AC0BBBA4DE9'
 
 /** Recompute an asar entry's SHA256 and block hashes after replacing its bytes. */
 export function updateIntegrity(entry, payload) {

@@ -5,7 +5,7 @@ param(
   [string]$AsarPath = 'E:\DSH Next\resources\app.asar',
   [string]$CandidatePath = 'E:\DSH Next\resources\app.asar.new',
   [string]$AppPath = 'E:\DSH Next\DSH NEXT.exe',
-  [string]$ExpectedCandidateHash = 'E0A1063D36A5F875B481B283148D081AD4A74E500B6708C1A4A4EFE8C8D2DF8A',
+  [string]$ExpectedCandidateHash = '0A00FE11B5864C28F37DA13383BEBAE2FD977B638A7FA9121A4B5AC0BBBA4DE9',
   # Optional detached-signature verification (minisign). Give all three or none.
   [string]$ChecksumFile,
   [string]$SignatureFile,

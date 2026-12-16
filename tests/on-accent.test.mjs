@@ -276,7 +276,16 @@ test('theme-independent-white surfaces keep a dark base and are never frosted li
   }
   // No skin rule may frost a tooltip bubble or a toast.
   const frosted = [...SKIN.matchAll(/([^{}]+)\{([^{}]*backdrop-filter[^{}]*)\}/g)]
-    .map((m) => m[1])
-    .filter((selector) => /_bubble|_toast/.test(selector))
-  assert.deepEqual(frosted, [], `skin must not frost tooltip/toast surfaces: ${frosted.join(' | ')}`)
+    .map((m) => ({ selector: m[1], decls: m[2] }))
+  // Tooltips stay untouched: the host paints them dark already.
+  assert.deepEqual(frosted.filter((r) => /_bubble/.test(r.selector)).map((r) => r.selector), [],
+    'skin must not frost tooltip bubbles')
+  // A frosted toast is allowed ONLY on the dark toast base: its labels are
+  // white in both palettes, so a theme-following base would wash them out.
+  for (const rule of frosted.filter((r) => /_toast/.test(r.selector))) {
+    assert.match(rule.decls, /var\(--dsw-alias-toast-bg\)/,
+      `toast frost must use the dark toast base: ${rule.selector}`)
+    assert.doesNotMatch(rule.decls, /--winui-acrylic-base/,
+      `toast frost must not follow the theme base: ${rule.selector}`)
+  }
 })

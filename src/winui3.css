@@ -1524,6 +1524,17 @@ input[type='week']::-webkit-calendar-picker-indicator {
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14);
 }
 
+/* Toast / transient notice. The host paints it with --dsw-alias-toast-bg and
+   white labels in BOTH palettes (same contract as the hover card), so the
+   frost keeps a dark base instead of following the theme's acrylic base.
+   2026-12-16: newer DSH popups rendered transparent without this. */
+[class*='_toast'] {
+  background: color-mix(in srgb, var(--dsw-alias-toast-bg) var(--winui-alpha-menu), transparent) !important;
+  -webkit-backdrop-filter: var(--winui-blur-menu) !important;
+  backdrop-filter: var(--winui-blur-menu) !important;
+  border-radius: 8px;
+}
+
 /* Scrollbars: the WinUI pill (4px visible inside a 10px track). */
 ::-webkit-scrollbar-thumb {
   border-radius: 999px;

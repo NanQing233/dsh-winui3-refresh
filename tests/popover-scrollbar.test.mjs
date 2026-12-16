@@ -22,6 +22,7 @@ import {
   isScrollable,
   isPointerOver,
   isSettingsSurface,
+  hasLayoutScrollbar,
   pillWidth,
   SB_MIN_HEIGHT,
   SB_WIDTH,
@@ -86,6 +87,21 @@ test('hover only reacts in the bar\u2019s gutter, never while roaming the list',
   assert.equal(pillWidth(false), SB_WIDTH)
   assert.equal(pillWidth(true), SB_HOVER_WIDTH)
   assert.ok(SB_HOVER_WIDTH > SB_WIDTH, 'hover state is visibly thicker')
+})
+
+test('the skin pill is skipped when the native bar already takes layout space', () => {
+  // 2026-12-16: the model picker showed the native bar AND our pill. Classic
+  // scrollbars shrink clientWidth; overlay bars (the only case the pill
+  // exists for) take no layout space.
+  assert.equal(hasLayoutScrollbar(300, 300), false, 'overlay bar: nothing to replace')
+  assert.equal(hasLayoutScrollbar(300, 283), true, 'classic 17px bar is already visible')
+  assert.equal(hasLayoutScrollbar(302, 300), false, 'a 2px border is not a scrollbar')
+  assert.equal(hasLayoutScrollbar(undefined, 300), false, 'unmeasured stays eligible')
+  assert.equal(hasLayoutScrollbar(Number.NaN, 300), false)
+
+  // Wiring: the mount loop must consult it (a full mount needs a layout stand-in).
+  const source = readFileSync(new URL('../src/popover-scrollbar.js', import.meta.url), 'utf8')
+  assert.match(source, /if \(hasLayoutScrollbar\(el\.offsetWidth, el\.clientWidth\)\) continue/)
 })
 
 test('the settings surface is excluded: its native bar is already visible', () => {
