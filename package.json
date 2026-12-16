@@ -1,6 +1,6 @@
 {
   "name": "dsh-winui3-refresh",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "按 WinUI 3 与 Fluent 2 规范重绘DSH页面，可通过专用扩展实现 Mica 效果。",
   "type": "module",
   "license": "MPL-2.0",
